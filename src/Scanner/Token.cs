@@ -3,6 +3,7 @@ namespace Ileto;
 
 public class Token
 {
+    // FIX: change these to properties! this aint java bitch
     public readonly TokenType type;
     public readonly string lexeme;
     public readonly object? literal;
