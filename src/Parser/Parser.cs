@@ -282,6 +282,8 @@ class Parser {
         {
             if (Previous().Type == TokenType.SEMICOLON) return;
 
+            // NOTE: the switch here returns if the current token is 
+            // a keyword that indicates the start of a new statement
             switch(Peek().Type)
             {
                 case TokenType.FUNC:
@@ -296,7 +298,6 @@ class Parser {
             }
 
             Advance();
-
         } 
     }
 

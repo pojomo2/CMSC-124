@@ -97,7 +97,7 @@ public static class GenerateAst
             string typeName = type.Split(':', 2)[0].Trim();
 
             writer.WriteLine(
-                $"\t\tR Visit{typeName}{baseName}({typeName} expr);");
+                $"\t\tR? Visit{typeName}{baseName}({typeName} expr);");
         }
 
         writer.WriteLine("\t}");

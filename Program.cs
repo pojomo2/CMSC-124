@@ -159,6 +159,15 @@ public class Program
         }
     }
 
+    public static void RuntimeError(RuntimeError error)
+    {
+        // FIX: how is RuntimeError SUPPOSED to be implemented?
+        // FIX: maybe errors should be handled by a separate class?
+        // FIX: this should resolve itself once we change Line to a property
+        Console.Error.WriteLine($"{error.Message}\n[line {error.Token.Line}]");
+        HadRuntimeError = true;
+    }
+
     /*
     the method that actually writes the error to the console and 
     sets the HadError flag to true
@@ -167,15 +176,6 @@ public class Program
     {
         Console.Error.WriteLine("[line " + line + "] Error" + where + ": " + message);
         HadError = true;
-    }
-
-    static void RuntimeError(RuntimeError error)
-    {
-        // FIX: how is RuntimeError SUPPOSED to be implemented?
-        // FIX: maybe errors should be handled by a separate class?
-        // FIX: this should resolve itself once we change Line to a property
-        Console.Error.WriteLine($"{error.Message}\n[line {error.Token.Line}]");
-        HadRuntimeError = true;
     }
 
 

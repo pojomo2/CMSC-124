@@ -4,21 +4,23 @@ using Ileto.Took;
 
 namespace Ileto;
 
-class Evaluator : Expr.IVisitor<object> {
-    
+// Class: Evaluator.cs {gray}
+/*
+A recursive tree-walking interpreter that actually runs the AST as code,
+using the visitor pattern (the evaluator marks itself as a visitor)
+*/
 
-    public object VisitGroupingExpr(Expr.Grouping expr)
-    {
-        return Evaluate(expr.Expression);
-    }
 
-    void interpret(Expr expression)
+class Evaluator : Expr.IVisitor<object> {    
+
+    public void Interpret(Expr expression)
     {
         try
         {
             Object value = Evaluate(expression);
             Console.WriteLine(Stringify(expression));
-        } catch (RuntimeError error)
+        } 
+        catch (RuntimeError error)
         {
             Program.RuntimeError(error);
         }
@@ -29,11 +31,19 @@ class Evaluator : Expr.IVisitor<object> {
         return expr.Accept(this);
     }
 
-    public object VisitBinaryExpr(Expr.Binary expr)
+    // -> visitor methods that implement the eval of each type of AST node {y}
+    public object? VisitGroupingExpr(Expr.Grouping expr)
+    {
+        return Evaluate(expr.Expression);
+    }
+    
+    public object? VisitBinaryExpr(Expr.Binary expr)
     {
         object left = Evaluate(expr.Left);
         object right = Evaluate(expr.Right);
 
+        // mega-switch statement that branches off to each op's
+        // method impl; for binary expressions
         switch(expr.Operator.Type)
         {
             case TokenType.GREATER:
@@ -73,14 +83,16 @@ class Evaluator : Expr.IVisitor<object> {
                 return (double)left * (double)right;
         }
 
-        //unreachable
+        // null is unreachable if the parser is fully implemented
         return null;
     }
 
-    public object VisitUnaryExpr(Expr.Unary expr)
+    public object? VisitUnaryExpr(Expr.Unary expr)
     {
         object right = Evaluate(expr.Right);
 
+        // less-mega-switch statement that branches off to each op's
+        // method impl; for unary expressions
         switch (expr.Operator.Type)
         {
             case TokenType.BANG:
@@ -90,12 +102,17 @@ class Evaluator : Expr.IVisitor<object> {
                 return -(double)right;
 
         }
-
-
-        //unreachable
+        // null is unreachable if the parser is fully implemented
         return null;
     }
 
+    public object? VisitLiteralExpr(Expr.Literal expr)
+    {
+        return expr.Value;
+    }
+
+
+    // -> helper methods handling the low-level evaluating {g}
     private void CheckNumberOperand(Token op, object operand)
     {
         if (operand is double) return;
@@ -106,11 +123,6 @@ class Evaluator : Expr.IVisitor<object> {
     {
         if (left is double && right is double) return;
         throw new RuntimeError(op, "Operand must be a number");
-    }
-
-    public object VisitLiteralExpr(Expr.Literal expr)
-    {
-        return expr.Value!;
     }
 
     private bool IsTruthy(object? value)
@@ -129,9 +141,9 @@ class Evaluator : Expr.IVisitor<object> {
     {
        if (ob == null) return "nil";
 
-       if (ob is Double)
+       if (ob is Double) 
         {
-            string text = ob.ToString();
+            string text = ob.ToString()!;
             if (text.EndsWith(".0"))
             {
                 text = text.Substring(0, text.Length - 2);
@@ -139,6 +151,6 @@ class Evaluator : Expr.IVisitor<object> {
             return text;
         } 
 
-        return ob.ToString();
+        return ob.ToString()!;
     }
 }                                                                                                                                                                                                           
