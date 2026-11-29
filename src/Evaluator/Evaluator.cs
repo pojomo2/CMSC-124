@@ -4,7 +4,7 @@ using Ileto.Took;
 
 namespace Ileto;
 
-class Interpreter : Expr.IVisitor<object> {
+class Evaluator : Expr.IVisitor<object> {
     
 
     public object VisitGroupingExpr(Expr.Grouping expr)
@@ -20,7 +20,7 @@ class Interpreter : Expr.IVisitor<object> {
             Console.WriteLine(Stringify(expression));
         } catch (RuntimeError error)
         {
-            RuntimeError(error);
+            Program.RuntimeError(error);
         }
     }
 
@@ -34,7 +34,7 @@ class Interpreter : Expr.IVisitor<object> {
         object left = Evaluate(expr.Left);
         object right = Evaluate(expr.Right);
 
-        switch(expr.Operator.type)
+        switch(expr.Operator.Type)
         {
             case TokenType.GREATER:
                 CheckNumberOperands(expr.Operator, left, right);
@@ -81,7 +81,7 @@ class Interpreter : Expr.IVisitor<object> {
     {
         object right = Evaluate(expr.Right);
 
-        switch (expr.Operator.type)
+        switch (expr.Operator.Type)
         {
             case TokenType.BANG:
                 return !IsTruthy(right);

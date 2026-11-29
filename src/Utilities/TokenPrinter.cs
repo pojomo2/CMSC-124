@@ -16,9 +16,9 @@ public class TokenPrinter
 
     public string StringifyToken(Token t)
     {
-        var literal = t.literal;
+        var literal = t.Literal;
         if (literal == null) literal = "n/a";
 
-        return $"line {t.line} : Found {t.type} [lexeme: {t.lexeme}, literal: {literal}]";
+        return $"line {t.Line} : Found {t.Type} [lexeme: {t.Lexeme}, literal: {literal}]";
     }
 }

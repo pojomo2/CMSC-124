@@ -111,7 +111,7 @@ class Parser {
 
         if (Match(TokenType.NUMBER, TokenType.STRING))
         {
-            return new Expr.Literal(Previous().literal);
+            return new Expr.Literal(Previous().Literal);
         }
 
         if (Match(TokenType.LEFT_PAREN))
@@ -158,9 +158,9 @@ class Parser {
 
         while (!IsAtEnd())
         {
-            if (Previous().type == TokenType.SEMICOLON) return;
+            if (Previous().Type == TokenType.SEMICOLON) return;
 
-            switch(Peek().type)
+            switch(Peek().Type)
             {
                 case TokenType.CLASS:
                 case TokenType.FUN:
@@ -181,7 +181,7 @@ class Parser {
     private bool Check(TokenType type)
     {
         if (IsAtEnd()) return false;
-        return Peek().type == type;
+        return Peek().Type == type;
     }
 
     private Token Advance()
@@ -192,7 +192,7 @@ class Parser {
 
     private bool IsAtEnd()
     {
-        return Peek().type == TokenType.EOF;
+        return Peek().Type == TokenType.EOF;
     }
 
     private Token Peek()

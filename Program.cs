@@ -10,7 +10,7 @@ namespace Ileto;
 public class Program
 {
     static bool HadError = false;
-
+    static bool HadRuntimeError = false;
 
     static void Main(string[] args)
     {
@@ -46,9 +46,9 @@ public class Program
     }
 
     /* {r} 
-    Entry point into Scanner.cs
-    Implemented in Lab 1
-    Can be run in isolation via --tokenize flag
+    - Entry point into Scanner.cs
+    - Implemented in Lab 1
+    - Can be run in isolation via --tokenize flag
     */
     static void RunTokenizeFile(string path)
     {
@@ -62,9 +62,9 @@ public class Program
 
 
     /* {o}
-    Entry point into Parser.cs
-    Implemented in Lab 2
-    Can be run in isolation via --parse flag
+    - Entry point into Parser.cs
+    - Implemented in Lab 2
+    - Can be run in isolation via --parse flag
     */ 
     static void RunParseFile(string path)
     {
@@ -77,9 +77,9 @@ public class Program
 
 
     /* {y}
-    Entry point into 
-    Implemented in Lab 3
-    Can be run in isolation via --eval flag
+    - Entry point into Evaluator.cs
+    - Implemented in Lab 3
+    - Can be run in isolation via --eval flag
     */
     static void RunEvaluateFile(string path)
     {
@@ -89,8 +89,8 @@ public class Program
 
 
     /* {gray}
-    Entry point into the interactive mode
-    Runs lines typed into the CLI one-by-one
+    - Entry point into the interactive mode
+    - Runs lines typed into the CLI one-by-one
     */
     static void RunPrompt()
     {
@@ -106,23 +106,25 @@ public class Program
 
 
     /* {gray}
-    Runs the script at source, like what a PL is supposed to do
-    Triggered by ./run with no flags
+    - Runs the script at source, like what a PL is supposed to do
+    - Triggered by ./run with no flags
     */
     private static void Run(string source)
     {
+        // convert the raw code into tokens via the scanner
         Scanner scanner = new Scanner(source);
         List<Token> tokens = scanner.ScanTokens();
-
         if (HadError) return;
 
+        // convert the tokens into AST form via the parser
         Parser parser = new Parser(tokens);
         Expr? expression = parser.Parse();
-
-        // stop if there was a syntax error
         if (HadError || expression is null) return;
 
-        Console.WriteLine(new AstPrinter().Print(expression));
+        // walk the resulting ASTs via the evaluator
+        Evaluator evaluator = new Evaluator();
+
+        //Console.WriteLine(new AstPrinter().Print(expression));
     }
 
 
@@ -144,12 +146,12 @@ public class Program
 
     public static void Error(Token token, string message)
     {
-        if (token.type == TokenType.EOF)
+        if (token.Type == TokenType.EOF)
         {
-            Report(token.line, " at end", message);
+            Report(token.Line, " at end", message);
         } else
         {
-            Report(token.line, " at '" + token.lexeme + "'", message);
+            Report(token.Line, " at '" + token.Lexeme + "'", message);
         }
     }
 

@@ -3,23 +3,24 @@ namespace Ileto;
 
 public class Token
 {
-    // FIX: change these to properties! this aint java bitch
-    public readonly TokenType type;
-    public readonly string lexeme;
-    public readonly object? literal;
-    public readonly int line;
+    public TokenType Type { get; }
+    public string Lexeme { get; }
+    public object? Literal { get; }
+    public int Line { get; }
 
 
     public Token(TokenType type, string lexeme, object? literal, int line)
     {
-        this.type = type;
-        this.lexeme = lexeme;
-        this.literal = literal;
-        this.line = line;
+        Type = type;
+        Lexeme = lexeme;
+        Literal = literal;
+        Line = line;
     }
 
-    public override String ToString()
+    // override the built-in ToString() method to provide a custom 
+    // string representation of the Token object (used in the TokenPrinter)
+    public override string ToString()
     {
-        return type + " " + lexeme + " " + literal;
+        return Type + " " + Lexeme + " " + Literal;
     }
 }
