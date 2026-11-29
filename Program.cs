@@ -72,7 +72,9 @@ public class Program
         Run(source);
 
         if (HadError)
+        {
             Environment.Exit(65);
+        }
     }
 
 
@@ -132,18 +134,20 @@ public class Program
     Set of methods that comprise the language's error system
     Errors are caught here instead of letting them rise to C#'s error handler
     */
+
+    /*
+    Error overload called by the scanner, which takes a line # 
+    and a message, and REPORTS it to the console
+    */
     public static void Error(int line, string message)
     {
-        // FIX: why a duplicated method?
         Report(line, "", message);
     }
 
-    private static void Report(int line, string where, string message)
-    {
-        Console.Error.WriteLine("[line " + line + "] Error" + where + ": " + message);
-        HadError = true;
-    }
-
+    /*
+    Error overload called by the parser, which takes the additional
+    information from the token and REPORTS that to the console
+    */
     public static void Error(Token token, string message)
     {
         if (token.Type == TokenType.EOF)
@@ -153,6 +157,16 @@ public class Program
         {
             Report(token.Line, " at '" + token.Lexeme + "'", message);
         }
+    }
+
+    /*
+    the method that actually writes the error to the console and 
+    sets the HadError flag to true
+    */
+    private static void Report(int line, string where, string message)
+    {
+        Console.Error.WriteLine("[line " + line + "] Error" + where + ": " + message);
+        HadError = true;
     }
 
     static void RuntimeError(RuntimeError error)

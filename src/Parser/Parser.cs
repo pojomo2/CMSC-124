@@ -6,35 +6,60 @@ using Ileto.Took;
 
 namespace Ileto;
 
+// Class: Parser.cs {gray}
+/*
+Convert a list of tokens into an abstract syntax tree (AST) representation 
+of the program.
+
+Implements each grammar rule as a method, which recursively calls other 
+methods to parse sub-expressions and constructs the AST nodes accordingly.
+*/
+
+
 class Parser {
+    /* {r, 1}
+    empty sentinel class used to unwind the parser upon error,
+    without throwing an actual exception that would terminate the program;
+    completely internal and not exposed to the main Program.cs class itself
+    */
     private class ParseError : Exception { }
 
-
-    private readonly List<Token> tokens;
-    private int current = 0;
+    // list of input tokens to parse & the current token being parsed
+    private readonly List<Token> _tokens;
+    private int _current = 0;
 
     public Parser(List<Token> tokens)
     {
-        this.tokens = tokens;   
+        _tokens = tokens;   
     }
 
-    public Expr Parse()
+    // -> entry point that initiates parsing {o}
+    public Expr? Parse()
     {
         try
         {
             return Expression();
-        } catch (ParseError error)
+        } 
+        catch (ParseError)
         {
             return null;
         }
     }
 
-        private Expr Expression()
+
+    // -> method impl's of grammar rules {y}
+    private Expr Expression()
     {
+        /* 
+        the value returned here isnt actually just one Expr,
+        but rather the root of a tree of Expr nodes that represents
+        the entire expression being parsed, which is obtained through
+        recursive calls inside Equality() and further down
+        */
         return Equality();
     }
 
-    private Expr Equality ()
+    private Expr Equality()
     {
         Expr expr = Comparison();
 
@@ -52,7 +77,12 @@ class Parser {
     {
         Expr expr = Term();
 
-        while(Match(TokenType.GREATER, TokenType.GREATER_EQUAL, TokenType.LESS, TokenType.LESS_EQUAL))
+        while(Match(
+            TokenType.GREATER, 
+            TokenType.GREATER_EQUAL, 
+            TokenType.LESS, 
+            TokenType.LESS_EQUAL
+        ))
         {
             Token op = Previous();
             Expr right = Term();
@@ -66,7 +96,10 @@ class Parser {
     {
         Expr expr = Factor();
         
-        while (Match(TokenType.MINUS, TokenType.PLUS))
+        while (Match(
+            TokenType.MINUS, 
+            TokenType.PLUS
+        ))
         {
             Token op = Previous();
             Expr right = Factor();
@@ -81,7 +114,10 @@ class Parser {
     {
         Expr expr = Unary();
 
-        while (Match(TokenType.SLASH, TokenType.STAR))
+        while (Match(
+            TokenType.SLASH, 
+            TokenType.STAR
+        ))
         {
             Token op = Previous();
             Expr right = Unary();
@@ -93,7 +129,10 @@ class Parser {
 
     private Expr Unary()
     {
-        if (Match(TokenType.BANG, TokenType.MINUS))
+        if (Match(
+            TokenType.BANG, 
+            TokenType.MINUS
+        ))
         {
             Token op = Previous();
             Expr right = Unary();
@@ -120,9 +159,21 @@ class Parser {
             Consume(TokenType.RIGHT_PAREN, "Expect ')' after expression.");
             return new Expr.Grouping(expr);                                         
         }
-        throw new Error("Expected an expression");
+
+        /*
+        Primary() has a special case where it can throw a ParseError if nothing
+        can be matched even in this lowest level of the grammar, which is then 
+        caught in Parse() and results in null being returned
+        */
+        throw LogParseError(Peek(), "Expected an expression.");
     }
 
+
+    // -> utility methods for parsing tokens {b}
+    /*
+    does a lookahead to see if the current token matches any of the given types,
+    and if so, consumes the token and returns true, otherwise returns false
+    */
     private bool Match(params TokenType[] types)
     {
         foreach (TokenType type in types)
@@ -132,26 +183,97 @@ class Parser {
                 Advance();
                 return true;
             }
-
         }
 
         return false;
-
     }
 
+    /*
+    just consumes and returns the current token if it matches 
+    the expected type, otherwise throws a parse error
+    */
     private Token Consume(TokenType type, string message)
     {
-        if (Check(type)) return Advance();
-
-        throw Error(Peek(), message);
+        if (Check(type)) {
+            return Advance();
+        }
+        else
+        {
+            var parseErr = LogParseError(Peek(), message);
+            throw parseErr;
+        }
     }
 
-    private ParseError Error(Token token, string message)
+    /*
+    Consume() but without throwing an error if the token doesn't match;
+    used for optional tokens; doesnt consume the token if mismatched
+    */
+    private bool Check(TokenType type)
     {
+        if (IsAtEnd()) return false;
+        return Peek().Type == type;
+    }
+
+    /*
+    Advances the token stream by one position, effectively "consuming" 
+    it and returns the consumed token
+    */
+    private Token Advance()
+    {
+        if (!IsAtEnd()) _current++;
+        return Previous();
+    }
+
+    /*
+    Checks if parser has reached EOF, self-explanatory
+    */
+    private bool IsAtEnd()
+    {
+        return Peek().Type == TokenType.EOF;
+    }
+
+    /*
+    Returns the current token without consuming anything
+    */
+    private Token Peek()
+    {
+        return _tokens[_current];
+    }
+
+    /*
+    Returns the previous token without advancing the token stream
+    */
+    private Token Previous()
+    {
+        return _tokens[_current - 1];
+    }
+    
+
+    // -> error handling methods {r}
+    /*
+    raises the error to the program itself, and then returns a 
+    ParseError to the parser, which is caught in Parse() and 
+    results in null being returned
+    */
+    private ParseError LogParseError(Token token, string message)
+    {
+        // write the error to the console and set the HadError flag to true,
+        // by calling the static Error method in Program.cs
         Program.Error(token, message);
+
+        // the ParseError itself is actually empty, since the error 
+        // message is already printed to the console
         return new ParseError();
     }
 
+    /*
+    discard tokens until we reach a point where we can continue parsing,
+    which is either the end of the file or a token that indicates the start
+    of a new statement (i.e. a semicolon or keyword)
+
+    after which, the parser can continue parsing the next statement without
+    stopping/breaking; also allowing it to find other errors, not just the first
+    */
     private void Synchronize()
     {
         Advance();
@@ -162,13 +284,13 @@ class Parser {
 
             switch(Peek().Type)
             {
-                case TokenType.CLASS:
-                case TokenType.FUN:
+                case TokenType.FUNC:
                 case TokenType.VAR:
+                case TokenType.CONST:
                 case TokenType.FOR:
                 case TokenType.IF:
                 case TokenType.WHILE:
-                case TokenType.PRINT:
+                case TokenType.SAY:
                 case TokenType.RETURN:
                     return;
             }
@@ -177,34 +299,6 @@ class Parser {
 
         } 
     }
-
-    private bool Check(TokenType type)
-    {
-        if (IsAtEnd()) return false;
-        return Peek().Type == type;
-    }
-
-    private Token Advance()
-    {
-        if (!IsAtEnd()) current++;
-        return Previous();
-    }
-
-    private bool IsAtEnd()
-    {
-        return Peek().Type == TokenType.EOF;
-    }
-
-    private Token Peek()
-    {
-        return tokens[current];
-    }
-
-    private Token Previous()
-    {
-        return tokens[current - 1];
-    }
-
 
 
 }
