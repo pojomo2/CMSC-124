@@ -5,8 +5,13 @@ namespace Ileto.Took;
 
 internal sealed class AstPrinter : Expr.IVisitor<string>
 {
-    public string Print(Expr expr)
+    public string Print(Expr? expr)
     {
+        if (expr is null)
+        {
+            return "null";
+        }
+
         return expr.Accept(this);
     }
 

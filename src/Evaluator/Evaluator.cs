@@ -12,12 +12,21 @@ using the visitor pattern (the evaluator marks itself as a visitor)
 
 
 class Evaluator : Expr.IVisitor<object> {    
-
-    public void Interpret(Expr expression)
+    /*
+    The main public API method/entry point for the evaluator
+    
+    NOTE: the Evaluator is not constructed with its input built-in, with 
+    it being passed in; the Evaluator deals in execution state and thus 
+    should belong to the global environment; especially important in REPL
+    */
+    public void Interpret(Expr? expression)
     {
+        // since the entirety of the evaluator runs inside here,
+        // any RuntimeErrors that surface will be caught here
+        // and reported in the Ileto way, not the C# way
         try
         {
-            Object value = Evaluate(expression);
+            object value = Evaluate(expression);
             Console.WriteLine(Stringify(expression));
         } 
         catch (RuntimeError error)
@@ -26,17 +35,62 @@ class Evaluator : Expr.IVisitor<object> {
         }
     }
 
-    private object Evaluate(Expr expr)
+    /*
+    Core utility method that evaluates an expr using the
+    visitor Accept(); utilized by the yellow methods below
+    */
+    private object? Evaluate(Expr? expr)
     {
+        if (expr is null) return null;
         return expr.Accept(this);
     }
 
-    // -> visitor methods that implement the eval of each type of AST node {y}
+    // -> visitor methods that implement the eval of each type of AST node {y}    
+    /*
+    Literally just converts a literal leaf node back to the
+    value represented, which was stored back in the Scanner
+    */
+    public object? VisitLiteralExpr(Expr.Literal expr)
+    {
+        return expr.Value;
+    }
+
+    /*
+    Evaluates a grouping expression by evaluating its enclosed expression,
+    relying on visitor recursion to eventually obtain the final value
+    */
     public object? VisitGroupingExpr(Expr.Grouping expr)
     {
         return Evaluate(expr.Expression);
     }
-    
+
+    /*
+    Evaluates a unary expression by first evaluating its right-hand side,
+    then applying the operator to the result
+    */
+    public object? VisitUnaryExpr(Expr.Unary expr)
+    {
+        object right = Evaluate(expr.Right);
+
+        // less-mega-switch statement that branches off to each op's
+        // method impl; for unary expressions
+        switch (expr.Operator.Type)
+        {
+            case TokenType.BANG:
+                return !IsTruthy(right);
+             case TokenType.MINUS:
+                CheckNumberOperand(expr.Operator, right);
+                return -(double)right;
+        }
+
+        // null is unreachable if the parser is fully implemented
+        return null;
+    }
+
+    /*
+    Evaluates a binary expression by first evaluating its left and right 
+    operands, then applying the operator to the results
+    */
     public object? VisitBinaryExpr(Expr.Binary expr)
     {
         object left = Evaluate(expr.Left);
@@ -46,6 +100,7 @@ class Evaluator : Expr.IVisitor<object> {
         // method impl; for binary expressions
         switch(expr.Operator.Type)
         {
+            // (!) comparison operators
             case TokenType.GREATER:
                 CheckNumberOperands(expr.Operator, left, right);
                 return (double)left > (double)right;
@@ -58,10 +113,14 @@ class Evaluator : Expr.IVisitor<object> {
             case TokenType.LESS_EQUAL:
                 CheckNumberOperands(expr.Operator, left, right);
                 return (double)left <= (double)right;
+            
+            // (!) equality operators
             case TokenType.EQUAL_EQUAL:
                 return IsEqual(left, right);
             case TokenType.BANG_EQUAL:
                 return !IsEqual(left, right);
+            
+            // (!) arithmetic operators
             case TokenType.MINUS:
                 CheckNumberOperands(expr.Operator, left, right);
                 return (double)left - (double)right;
@@ -87,30 +146,6 @@ class Evaluator : Expr.IVisitor<object> {
         return null;
     }
 
-    public object? VisitUnaryExpr(Expr.Unary expr)
-    {
-        object right = Evaluate(expr.Right);
-
-        // less-mega-switch statement that branches off to each op's
-        // method impl; for unary expressions
-        switch (expr.Operator.Type)
-        {
-            case TokenType.BANG:
-                return !IsTruthy(right);
-             case TokenType.MINUS:
-                CheckNumberOperand(expr.Operator, right);
-                return -(double)right;
-
-        }
-        // null is unreachable if the parser is fully implemented
-        return null;
-    }
-
-    public object? VisitLiteralExpr(Expr.Literal expr)
-    {
-        return expr.Value;
-    }
-
 
     // -> helper methods handling the low-level evaluating {g}
     private void CheckNumberOperand(Token op, object operand)
@@ -134,6 +169,8 @@ class Evaluator : Expr.IVisitor<object> {
 
     private bool IsEqual(object a, object b)
     {
+        if (a == null && b == null) return true;
+        if (a == null) return false;
         return object.Equals(a, b);
     }
 

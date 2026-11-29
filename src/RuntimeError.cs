@@ -4,7 +4,7 @@ using Microsoft.CSharp.RuntimeBinder;
 
 namespace Ileto;
 
-class RuntimeError : Exception
+public class RuntimeError : Exception
 {
     public Token Token { get; }
 

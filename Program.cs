@@ -9,6 +9,10 @@ namespace Ileto;
 
 public class Program
 {
+    // the evaluator is part of the global environment;
+    // constructed once and used throughout the program
+    private static readonly Evaluator evaluator = new Evaluator();
+    
     static bool HadError = false;
     static bool HadRuntimeError = false;
 
@@ -50,14 +54,15 @@ public class Program
     - Implemented in Lab 1
     - Can be run in isolation via --tokenize flag
     */
-    static void RunTokenizeFile(string path)
+    public static void RunTokenizeFile(string path)
     {
         string source = File.ReadAllText(path);
         var tokens = new Scanner(source).ScanTokens();
 
-        foreach(Token token in tokens)
+        foreach(Token token in tokens) 
+        {
             Console.WriteLine(token);
-
+        }
     }
 
 
@@ -66,15 +71,20 @@ public class Program
     - Implemented in Lab 2
     - Can be run in isolation via --parse flag
     */ 
-    static void RunParseFile(string path)
+    public static void RunParseFile(string path)
     {
         string source = File.ReadAllText(path);
-        Run(source);
+        var tokens = new Scanner(source).ScanTokens();
+        var parser = new Parser(tokens);
+        var finalExpr = parser.Parse();
 
         if (HadError)
         {
             Environment.Exit(65);
         }
+
+        var prettyPrinter = new AstPrinter();
+        Console.WriteLine(prettyPrinter.Print(finalExpr));
     }
 
 
@@ -83,15 +93,37 @@ public class Program
     - Implemented in Lab 3
     - Can be run in isolation via --eval flag
     */
-    static void RunEvaluateFile(string path)
+    public static void RunEvaluateFile(string path)
     {
+        /* 
+        --eval differs from regular ./run in that it does
+        not deal with statements, only literal expressions;
+        
+        also, outputs are printed automatically without a
+        print statement
+        */
         string source = File.ReadAllText(path);
-        // FIX: implement!
+        var tokens = new Scanner(source).ScanTokens();
+        var parser = new Parser(tokens);
+        var finalExpr = parser.Parse();
+
+        // exit early if a static error was found
+        if (HadError)
+        {
+            Environment.Exit(65);
+        }
+
+        evaluator.Interpret(finalExpr);
+        
+        if (HadRuntimeError)
+        {
+            Environment.Exit(70);
+        }
     }
 
 
     /* {gray}
-    - Entry point into the interactive mode
+    - Entry point into the REPL/interactive mode
     - Runs lines typed into the CLI one-by-one
     */
     static void RunPrompt()
@@ -113,20 +145,20 @@ public class Program
     */
     private static void Run(string source)
     {
+        // (!!) implement this in Lab 4, so not yet {white,0}
+        
         // convert the raw code into tokens via the scanner
-        Scanner scanner = new Scanner(source);
-        List<Token> tokens = scanner.ScanTokens();
-        if (HadError) return;
+        // Scanner scanner = new Scanner(source);
+        // List<Token> tokens = scanner.ScanTokens();
+        // if (HadError) return;
 
-        // convert the tokens into AST form via the parser
-        Parser parser = new Parser(tokens);
-        Expr? expression = parser.Parse();
-        if (HadError || expression is null) return;
+        // // convert the tokens into AST form via the parser
+        // Parser parser = new Parser(tokens);
+        // Expr? expression = parser.Parse();
+        // if (HadError || expression is null) return;
 
-        // walk the resulting ASTs via the evaluator
-        Evaluator evaluator = new Evaluator();
-
-        //Console.WriteLine(new AstPrinter().Print(expression));
+        // // walk the resulting ASTs via the evaluator
+        // evaluator.Interpret(expression);
     }
 
 
@@ -159,11 +191,12 @@ public class Program
         }
     }
 
+    /*
+    Error method called by the evaluator, which takes a RuntimeError
+    and REPORTS that to the console
+    */
     public static void RuntimeError(RuntimeError error)
     {
-        // FIX: how is RuntimeError SUPPOSED to be implemented?
-        // FIX: maybe errors should be handled by a separate class?
-        // FIX: this should resolve itself once we change Line to a property
         Console.Error.WriteLine($"{error.Message}\n[line {error.Token.Line}]");
         HadRuntimeError = true;
     }
