@@ -259,7 +259,7 @@ public class Scanner
         if (Peek() == '.' && IsDigit(PeekNext()))
         {
             isFloat = true;
-            Advance(); //Consume the "."
+            Advance(); // Consume the "."
 
             while(IsDigit(Peek())) Advance();
         }
