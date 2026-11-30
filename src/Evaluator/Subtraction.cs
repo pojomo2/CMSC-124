@@ -18,10 +18,10 @@ internal static class Subtraction
 
         return (left, right) switch
         {
-            (long a, long b)     => LongSub(op, a, b),
-            (double a, double b) => DoubleSub(op, a, b),
-            (long a, double b)   => DoubleSub(op, a, b),
-            (double a, long b)   => DoubleSub(op, a, b),
+            (long a, long b)     => (object)LongSub(op, a, b),
+            (double a, double b) => (object)DoubleSub(op, a, b),
+            (long a, double b)   => (object)DoubleSub(op, a, b),
+            (double a, long b)   => (object)DoubleSub(op, a, b),
             // (Pitch p, Interval i)    => p.Add(i),
             // (Interval i, Pitch p)    => p.Add(i),
             // (Interval a, Interval b) => a.Add(b),

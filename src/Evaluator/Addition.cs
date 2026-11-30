@@ -18,10 +18,10 @@ internal static class Addition
 
         return (left, right) switch
         {
-            (long a, long b)     => LongAddition(op, a, b),
-            (double a, double b) => DoubleAddition(op, a, b),
-            (long a, double b)   => DoubleAddition(op, a, b),
-            (double a, long b)   => DoubleAddition(op, a, b),
+            (long a, long b)     => (object)LongAddition(op, a, b),
+            (double a, double b) => (object)DoubleAddition(op, a, b),
+            (long a, double b)   => (object)DoubleAddition(op, a, b),
+            (double a, long b)   => (object)DoubleAddition(op, a, b),
             (string a, string b) => a + b, // just the default string addition built-into C#
             // (Pitch p, Interval i)    => p.Add(i),
             // (Interval i, Pitch p)    => p.Add(i),

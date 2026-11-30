@@ -9,7 +9,7 @@ internal sealed class AstPrinter : Expr.IVisitor<string>
     {
         if (expr is null)
         {
-            return "null";
+            return "nil";
         }
 
         return expr.Accept(this);

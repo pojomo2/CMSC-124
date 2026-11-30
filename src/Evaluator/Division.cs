@@ -18,10 +18,10 @@ internal static class Division
 
         return (left, right) switch
         {
-            (long a, long b)     => LongDivision(op, a, b),
-            (double a, double b) => DoubleDivision(op, a, b),
-            (long a, double b)   => DoubleDivision(op, a, b),
-            (double a, long b)   => DoubleDivision(op, a, b),
+            (long a, long b)     => (object)LongDivision(op, a, b),
+            (double a, double b) => (object)DoubleDivision(op, a, b),
+            (long a, double b)   => (object)DoubleDivision(op, a, b),
+            (double a, long b)   => (object)DoubleDivision(op, a, b),
             // (Pitch p, Interval i)    => p.Add(i),
             // (Interval i, Pitch p)    => p.Add(i),
             // (Interval a, Interval b) => a.Add(b),

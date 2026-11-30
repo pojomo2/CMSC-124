@@ -122,13 +122,15 @@ class Evaluator : Expr.IVisitor<object?> {
             
             // (!) arithmetic operators
             case TokenType.MINUS:
-                return Multiplication.Apply(expr.Operator, left, right);
+                return Subtraction.Apply(expr.Operator, left, right);
             case TokenType.PLUS:
                 return Addition.Apply(expr.Operator, left, right);
             case TokenType.SLASH:
                 return Division.Apply(expr.Operator, left, right);
             case TokenType.STAR:
-                return Multiplication.Apply(expr.Operator, left, right);
+                var p = Multiplication.Apply(expr.Operator, left, right);
+                Console.WriteLine($"found object {p} of type {p.GetType()}");
+                return p;
         }
 
         // null is unreachable if the parser is fully implemented
@@ -169,8 +171,8 @@ class Evaluator : Expr.IVisitor<object?> {
         {
             null => "nil",
             bool b => b ? "true" : "false",
-            double d => StringifyDouble(d),
             long n => n.ToString(CultureInfo.InvariantCulture),
+            double d => StringifyDouble(d),
             _ => ob.ToString()!
         };
     }

@@ -18,10 +18,17 @@ internal static class Multiplication
 
         return (left, right) switch
         {
-            (long a, long b)     => LongMult(op, a, b),
-            (double a, double b) => DoubleMult(op, a, b),
-            (long a, double b)   => DoubleMult(op, a, b),
-            (double a, long b)   => DoubleMult(op, a, b),
+			/* 
+			THE OBJECT TYPECASTING IS NECESSARY!!!!
+			DO NOT LISTEN TO INTELLISENSE :(
+			
+			me when i spend an hour trying to figure out why the longs suddenly
+			auto-typecast to doubles ugh
+			*/
+            (long a, long b)     => (object)LongMult(op, a, b),
+            (double a, double b) => (object)DoubleMult(op, a, b),
+            (long a, double b)   => (object)DoubleMult(op, a, b),
+            (double a, long b)   => (object)DoubleMult(op, a, b),
             // (Pitch p, Interval i)    => p.Add(i),
             // (Interval i, Pitch p)    => p.Add(i),
             // (Interval a, Interval b) => a.Add(b),
@@ -33,6 +40,7 @@ internal static class Multiplication
 
 	private static long LongMult(Token op, long a, long b)
 	{
+		Console.WriteLine($"Longmulting {a} and {b}");
 		try
 		{
 			return checked(a * b);
@@ -45,6 +53,7 @@ internal static class Multiplication
 
 	private static double DoubleMult(Token op, double a, double b)
 	{
+		Console.WriteLine($"Dmulting {a} and {b}");
 		var prod = a * b;
 		
 		if (double.IsFinite(prod))
