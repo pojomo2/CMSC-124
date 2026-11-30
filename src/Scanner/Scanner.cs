@@ -55,11 +55,11 @@ public class Scanner
         { "proclaim",     TokenType.PROCLAIM },
         { "upon",         TokenType.UPON },
         { "observe",      TokenType.OBSERVE },
-        { "Integer",      TokenType.INTEGER },
-        { "Float",        TokenType.FLOAT },
-        { "Boolean",      TokenType.BOOLEAN },
-        { "Char",         TokenType.CHAR },
-        { "String",       TokenType.STRING_TYPE },
+        // { "Integer",      TokenType.INTEGER },
+        // { "Float",        TokenType.FLOAT },
+        // { "Boolean",      TokenType.BOOLEAN },
+        // { "Char",         TokenType.CHAR },
+        // { "String",       TokenType.STRING_TYPE },
 
         // Other
         { "say",          TokenType.SAY }
@@ -268,10 +268,10 @@ public class Scanner
 
         if (isFloat)
         {
-            AddToken(TokenType.NUMBER, double.Parse(text, CultureInfo.InvariantCulture));
+            AddToken(TokenType.DOUBLE, double.Parse(text, CultureInfo.InvariantCulture));
         } else
         {
-            AddToken(TokenType.NUMBER, long.Parse(text, CultureInfo.InvariantCulture));
+            AddToken(TokenType.DOUBLE, long.Parse(text, CultureInfo.InvariantCulture));
         }
     }
 
