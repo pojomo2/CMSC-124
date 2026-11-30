@@ -30,17 +30,17 @@ public class Program
         {
             RunPrompt();
         }
-        else if (args.Length == 2 && args[0] == "--tokenize")
+        else if (args.Length == 3 && args[1] == "--tokenize")
         {
-            RunTokenizeFile(args[1]);
+            RunTokenizeFile(args[2]);
         }
-        else if (args.Length == 2 && args[0] == "--parse")
+        else if (args.Length == 3 && args[1] == "--parse")
         {
-            RunParseFile(args[1]);
+            RunParseFile(args[2]);
         }
-        else if (args.Length == 2 && args[0] == "--eval")
+        else if (args.Length == 3 && args[1] == "--eval")
         {
-            RunEvaluateFile(args[1]);
+            RunEvaluateFile(args[2]);
         }
         else
         {
@@ -108,7 +108,7 @@ public class Program
         var finalExpr = parser.Parse();
 
         // exit early if a static error was found
-        if (HadError)
+        if (HadError || finalExpr == null)
         {
             Environment.Exit(65);
         }
