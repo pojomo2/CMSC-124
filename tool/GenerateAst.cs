@@ -27,6 +27,14 @@ public static class GenerateAst
         };
 
         string outputDir = args[0];
+
+        var stmtTypes = new List<string>
+        {
+            "Expression : Expr expression",
+            "Print      : Expr expression"
+        };
+
+        DefineAst(outputDir, "Stmt", stmtTypes);
         DefineAst(outputDir, "Expr", types);
     }
 

@@ -8,8 +8,6 @@ namespace Ileto;
 
 public class Program
 {
-    public class Program
-    {
         static bool HadError = false;
         static void Main(string[] args)
         {
@@ -107,7 +105,7 @@ public class Program
             Console.Error.WriteLine($"{error.Message}\n[line {error.Token.Line}]");
             HadRuntimeError = true;
         }
-    }
+    
     
 }
 

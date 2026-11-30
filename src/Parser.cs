@@ -18,15 +18,16 @@ class Parser {
         this.tokens = tokens;   
     }
 
-    public Expr Parse()
+    List<Stmt> Parse()
     {
-        try
+        var statements = new List<Stmt>();
+
+        while (!IsAtEnd()) 
         {
-            return Expression();
-        } catch (ParseError error)
-        {
-            return null;
+            statements.Add(Statement());
         }
+
+        return statements;
     }
 
         private Expr Expression()
