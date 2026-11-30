@@ -34,16 +34,18 @@ class Parser {
     }
 
     // -> entry point that initiates parsing {o}
-    public Expr? Parse()
+    //This parses a series of statements, as many as it can find until it hits the end of he input. 
+
+    List<Stmt> Parse()
     {
-        try
+        var statements = new List<Stmt>();
+
+        while (!IsAtEnd())
         {
-            return Expression();
-        } 
-        catch (ParseError)
-        {
-            return null;
+            statements.Add(Statement());
         }
+
+        return statements;
     }
 
 
@@ -57,6 +59,22 @@ class Parser {
         recursive calls inside Equality() and further down
         */
         return Equality();
+    }
+
+
+    //This func is used to parse through statements 
+    private Stmt Statement()
+    {
+        if (Match(PRINT)) return PrintStatement();
+
+        return ExpressionStatement();
+    }
+
+    private Stmt PrintStatement()
+    {
+        Expr value = Expression();
+        Consume(TokenType.SEMICOLON, "Expect ';' after value.");
+        return new Stmt.Expression(expr);
     }
 
     private Expr Equality()
