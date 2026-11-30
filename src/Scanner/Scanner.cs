@@ -249,7 +249,7 @@ public class Scanner
         // define number literal-alphabet character concatenation as invalid
         if (IsAlpha(Peek()))
         {
-            Error("Invalid number literal");
+            Error("Invalid number literal.");
             return;
         }
 
@@ -268,10 +268,43 @@ public class Scanner
 
         if (isFloat)
         {
-            AddToken(TokenType.DOUBLE, double.Parse(text, CultureInfo.InvariantCulture));
-        } else
+            // handle the tokenification of DOUBLES
+            var parseSuccess = double.TryParse(
+                text, 
+                NumberStyles.Float, 
+                CultureInfo.InvariantCulture,
+                out double d
+            );
+
+            // catch any overflows as lexical errors
+            if (parseSuccess == false || double.IsInfinity(d))
+            {
+                Error("Number literal out of range for double");
+                return;
+            }
+
+            // safely add the token otherwise
+            AddToken(TokenType.DOUBLE, d);
+        } 
+        else
         {
-            AddToken(TokenType.DOUBLE, long.Parse(text, CultureInfo.InvariantCulture));
+            // handle the tokenification of INTEGERS
+            var parseSuccess = long.TryParse(
+                text, 
+                NumberStyles.None,
+                CultureInfo.InvariantCulture, 
+                out long n
+            );
+
+            // catch any overflows as lexical errors
+            if (parseSuccess == false)
+            {
+                Error("Number literal out of range for integer.");
+                return;
+            }
+
+            // safely add the token otherwise
+            AddToken(TokenType.INTEGER, n);
         }
     }
 
