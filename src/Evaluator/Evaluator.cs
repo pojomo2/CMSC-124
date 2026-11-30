@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Reflection.Metadata;
 using System.Runtime.CompilerServices;
 using Ileto.Took;
@@ -11,7 +12,7 @@ using the visitor pattern (the evaluator marks itself as a visitor)
 */
 
 
-class Evaluator : Expr.IVisitor<object> {    
+class Evaluator : Expr.IVisitor<object?> {    
     /*
     The main public API method/entry point for the evaluator
     
@@ -19,15 +20,15 @@ class Evaluator : Expr.IVisitor<object> {
     it being passed in; the Evaluator deals in execution state and thus 
     should belong to the global environment; especially important in REPL
     */
-    public void Interpret(Expr? expression)
+    public void Interpret(Expr expression)
     {
         // since the entirety of the evaluator runs inside here,
         // any RuntimeErrors that surface will be caught here
         // and reported in the Ileto way, not the C# way
         try
         {
-            object value = Evaluate(expression);
-            Console.WriteLine(Stringify(expression));
+            object? value = Evaluate(expression);
+            Console.WriteLine(Stringify(value));
         } 
         catch (RuntimeError error)
         {
@@ -39,9 +40,8 @@ class Evaluator : Expr.IVisitor<object> {
     Core utility method that evaluates an expr using the
     visitor Accept(); utilized by the yellow methods below
     */
-    private object? Evaluate(Expr? expr)
+    private object? Evaluate(Expr expr)
     {
-        if (expr is null) return null;
         return expr.Accept(this);
     }
 
@@ -70,7 +70,7 @@ class Evaluator : Expr.IVisitor<object> {
     */
     public object? VisitUnaryExpr(Expr.Unary expr)
     {
-        object right = Evaluate(expr.Right);
+        object? right = Evaluate(expr.Right);
 
         // less-mega-switch statement that branches off to each op's
         // method impl; for unary expressions
@@ -80,7 +80,7 @@ class Evaluator : Expr.IVisitor<object> {
                 return !IsTruthy(right);
              case TokenType.MINUS:
                 CheckNumberOperand(expr.Operator, right);
-                return -(double)right;
+                return -(double)right!;
         }
 
         // null is unreachable if the parser is fully implemented
@@ -93,8 +93,8 @@ class Evaluator : Expr.IVisitor<object> {
     */
     public object? VisitBinaryExpr(Expr.Binary expr)
     {
-        object left = Evaluate(expr.Left);
-        object right = Evaluate(expr.Right);
+        object? left = Evaluate(expr.Left);
+        object? right = Evaluate(expr.Right);
 
         // mega-switch statement that branches off to each op's
         // method impl; for binary expressions
@@ -103,16 +103,16 @@ class Evaluator : Expr.IVisitor<object> {
             // (!) comparison operators
             case TokenType.GREATER:
                 CheckNumberOperands(expr.Operator, left, right);
-                return (double)left > (double)right;
+                return (double)left! > (double)right!;
             case TokenType.GREATER_EQUAL:
                 CheckNumberOperands(expr.Operator, left, right);
-                return (double)left >= (double)right;
+                return (double)left! >= (double)right!;
             case TokenType.LESS:
                 CheckNumberOperands(expr.Operator, left, right);
-                return (double)left < (double)right;
+                return (double)left! < (double)right!;
             case TokenType.LESS_EQUAL:
                 CheckNumberOperands(expr.Operator, left, right);
-                return (double)left <= (double)right;
+                return (double)left! <= (double)right!;
             
             // (!) equality operators
             case TokenType.EQUAL_EQUAL:
@@ -123,7 +123,7 @@ class Evaluator : Expr.IVisitor<object> {
             // (!) arithmetic operators
             case TokenType.MINUS:
                 CheckNumberOperands(expr.Operator, left, right);
-                return (double)left - (double)right;
+                return (double)left! - (double)right!;
             case TokenType.PLUS:
                 if (left is double && right is double)
                 {
@@ -136,10 +136,10 @@ class Evaluator : Expr.IVisitor<object> {
                 throw new RuntimeError(expr.Operator, "Operands must be two numbers or two strings.");
             case TokenType.SLASH:
                 CheckNumberOperands(expr.Operator, left, right);
-                return (double)left / (double)right;
+                return (double)left! / (double)right!;
             case TokenType.STAR:
                 CheckNumberOperands(expr.Operator, left, right);
-                return (double)left * (double)right;
+                return (double)left! * (double)right!;
         }
 
         // null is unreachable if the parser is fully implemented
@@ -148,16 +148,16 @@ class Evaluator : Expr.IVisitor<object> {
 
 
     // -> helper methods handling the low-level evaluating {g}
-    private void CheckNumberOperand(Token op, object operand)
+    private void CheckNumberOperand(Token op, object? operand)
     {
         if (operand is double) return;
-        throw new RuntimeError(op, "Operand must be a number");
+        throw new RuntimeError(op, "Operand must be a number.");
     }
 
-    private void CheckNumberOperands(Token op, object left, object right)
+    private void CheckNumberOperands(Token op, object? left, object? right)
     {
         if (left is double && right is double) return;
-        throw new RuntimeError(op, "Operand must be a number");
+        throw new RuntimeError(op, "Operands must be numbers.");
     }
 
     private bool IsTruthy(object? value)
@@ -167,27 +167,21 @@ class Evaluator : Expr.IVisitor<object> {
         return true;
     }
 
-    private bool IsEqual(object a, object b)
+    private bool IsEqual(object? a, object? b)
     {
         if (a == null && b == null) return true;
         if (a == null) return false;
         return object.Equals(a, b);
     }
 
-    private string Stringify(Object ob)
+    private string Stringify(object? ob)
     {
-       if (ob == null) return "nil";
-
-       if (ob is Double) 
+        return ob switch
         {
-            string text = ob.ToString()!;
-            if (text.EndsWith(".0"))
-            {
-                text = text.Substring(0, text.Length - 2);
-            }
-            return text;
-        } 
-
-        return ob.ToString()!;
+            null => "nil",
+            bool b => b ? "true" : "false",
+            double d => d.ToString(CultureInfo.InvariantCulture),
+            _ => ob.ToString()!
+        };
     }
 }                                                                                                                                                                                                           
