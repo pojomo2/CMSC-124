@@ -91,7 +91,7 @@ internal sealed record Pitch
     public override string ToString()
     {
         string acc = Accidental switch { 1 => "#", -1 => "b", _ => "" };
-        return $"{Letter}{acc}{Octave}";   // prints the spelling as written
+        return $"@{Letter}{acc}{Octave}";   // prints the spelling as written
     }
 
 	// calculate the MIDI value of a natural pitch (no accidental) from its letter and octave

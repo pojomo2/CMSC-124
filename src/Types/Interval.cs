@@ -178,4 +178,10 @@ internal sealed record Interval
 	}
 
 
+	public override string ToString()
+    {
+		string sign = IsInverted ? "-" : "";
+		int totalSize = Size + (Octaves * 7);
+        return $"&{sign}{Quality}{totalSize}";   // prints the spelling as written
+    }
 }
