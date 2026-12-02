@@ -1,0 +1,8 @@
+# the conventional intervals
+&m2 &M2 &m3 &M3 &P4 &d5 &P5 &m6 &M6 &m7 &M7 &P8 &P1
+
+# unusual but theoretically valid intervals
+&d2 &d3 &d4 &d6 &d7 &d8 &A1 &A2 &A3 &A4 &A5 &A6 &A7 &A8
+
+# min and max interval (perfect 75th is 127 semitones, and so is aug 74th and dim 76th)
+&P1 &P75 &A74 &d76

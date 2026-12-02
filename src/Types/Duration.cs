@@ -52,4 +52,10 @@ internal sealed record Duration
 
 		return Create(newNumerator, newDenominator);
 	}
+
+
+	public override string ToString()
+    {
+        return $"{Numerator}~{Denominator}";   // prints the spelling as written
+    }
 }

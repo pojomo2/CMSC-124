@@ -312,8 +312,17 @@ public class Scanner
                 return;
             }
 
-            // safely add the token otherwise
-            AddToken(TokenType.INTEGER, n);
+            // start scanning a duration literal if the next character is a tilde
+            if (Peek() == '~')
+            {
+                Advance(); // consume the tilde
+                Duration((int)n);
+            } 
+            else
+            {
+                // safely add the token otherwise
+                AddToken(TokenType.INTEGER, n);
+            }
         }
     }
 
