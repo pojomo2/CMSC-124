@@ -1,5 +1,7 @@
 using Ileto;
 
+namespace Ileto;
+
 // Class: Pitch.cs {gray}
 /*
 A lightweight record used under-the-hood as the value object for
@@ -92,6 +94,7 @@ internal sealed record Pitch
         return $"{Letter}{acc}{Octave}";   // prints the spelling as written
     }
 
+	// calculate the MIDI value of a natural pitch (no accidental) from its letter and octave
     private static int NaturalMidi(char letter, int octave) =>
         (octave + 1) * 12 + LetterSemitone[LetterOrder.IndexOf(letter)];
 
