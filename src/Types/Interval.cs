@@ -2,6 +2,7 @@
 
 */
 
+using System.Drawing;
 using System.Runtime.CompilerServices;
 using Ileto;
 
@@ -49,52 +50,125 @@ internal sealed record Interval
 
 	- red
 	*/
-	
-	public int Size { get; }       // the actual letter gap of the interval (2nd, 3rd, 4th, etc.)
+
+	public int Size { get; }        // the actual letter gap of the interval (2nd, 3rd, 4th, etc.)
+	public int Octaves { get; }		// instead of adding support for 13ths, etc. we can just add an octave property
     public char Quality { get; }    // 'd' diminished, 'm' minor, 'P' perfect, 'M' major, 'A' augmented
+	public bool IsInverted { get; } // true means this is a negative interval (going down from the base note)
 
     private const int MinSize = 1; // represents a unison
-    private const int MaxSize = 13; // represents a thirteenth (like in Cmaj13)
+    private const int MaxSize = 8; // represents an octave distance
 	private const int NA = -67; // marker for readability, that marks invalid size-quality combos
 
-	private static readonly char[] ValidPrefixes = { 'd', 'm', 'M', 'A', 'P'};
+	private static readonly char[] _validPrefixes = ['d', 'm', 'M', 'A', 'P'];
+	
+	/* 
+	this is the list of the most common/the 'conventional' names
+	for each semitone value (+1 semitones to +12 semitones), used
+	for functions that need to convert semitones -> intervals
+	*/
+	private static readonly (int s, char q)[] _mainlineIntervals = 
+	[
+		(2, 'm'), (2, 'M'), (3, 'm'), (3, 'M'), 
+		(4, 'P'), (5, 'd'), (5, 'P'), (6, 'm'), 
+		(6, 'M'), (7, 'm'), (7, 'M'), (8, 'P')
+	];
 
 	private static readonly int[] PerfectSemitones = { NA, 0, NA, NA, 5, 7, NA, NA, 12 };
 	private static readonly int[] MinorSemitones = { NA, NA, 1, 3, NA, NA, 8, 10, NA }; 
     private static readonly int[] MajorSemitones = { NA, NA, 2, 4, NA, NA, 9, 11, NA }; 
 
-	public bool IsPerfectable => PerfectSemitones[Size] != NA;
-	public bool IsMajorable => MajorSemitones[Size] != NA;
+	public static bool IsSizePerfectable(int n) { return PerfectSemitones[n] != NA; }
+	public static bool IsSizeMajorable(int n) { return MajorSemitones[n] != NA; }
 
 	// compute the raw number of semitones; used to compute enharmonic equivalence
-	public int Semitones => Quality switch
+	public int TotalSemitones => IsInverted ? -(BasicSemitones + (12 * Octaves)) : (BasicSemitones + (12 * Octaves));
+	public int BasicSemitones => Quality switch
 	{
-		'd' => IsMajorable ? MinorSemitones[Size] - 1 : PerfectSemitones[Size] - 1,
+		'd' => IsSizeMajorable(Size) ? MinorSemitones[Size] - 1 : PerfectSemitones[Size] - 1,
 		'm' => MinorSemitones[Size],
 		'M' => MajorSemitones[Size],
 		'P' => PerfectSemitones[Size],
-		'A' => IsMajorable ? MajorSemitones[Size] + 1 : PerfectSemitones[Size] + 1,
+		'A' => IsSizeMajorable(Size) ? MajorSemitones[Size] + 1 : PerfectSemitones[Size] + 1,
  		_ => NA
 	};
 
+	public bool IsEnharmonicTo(Interval other) => TotalSemitones == other.TotalSemitones;
 
-	public bool IsEnharmonicTo(Interval other) => Semitones == other.Semitones;
-
+	// Interval initialization {o}
     // private constructor; every Interval that exists has passed through factory validation
-    private Interval(int size, char quality)
+    private Interval(int size, char quality, int octaves, bool isInverted)
     {
         Size = size;
         Quality = quality;
+		Octaves = octaves;
+		IsInverted = isInverted;
     }
 
-	// factory method that also validates the input
-	public static Interval Create(int size, char quality)
+	// this also is in charge of validating the input, since the constructor is private
+	public static Interval Create(int size, char quality, int octaves, bool isInverted)
 	{
 		if (size < MinSize || size > MaxSize)
 			throw new ArgumentOutOfRangeException(nameof(size), "Size must be within the valid range.");
-		if (ValidPrefixes.Contains(quality) == false)
+		if (_validPrefixes.Contains(quality) == false)
 			throw new ArgumentOutOfRangeException(nameof(quality), "Quality must be 'd', 'm', 'P', 'M', 'A'.");
-
-		return new Interval(size, quality);
+		if (octaves < 0 || octaves > 10)
+			throw new ArgumentOutOfRangeException(nameof(octaves), "Octaves must be within the valid range.");
+		
+		return new Interval(size, quality, octaves, isInverted);
 	}
+
+
+	// Interval arithmetic methods {r}
+	/* 
+	Widen is one of the definitions of interval addition; it increases the size without 
+	changing the quality i.e. minor third widened by 3 = minor 6th; 
+
+	This, of course, forces us to decide how the qualities change going from a 
+	perfectable to majorable and vice versa T-T
+
+	- Perfectable -> majorable: dim maps to minor, perfect to major, aug to aug
+	- Majorable -> perfectable: dim maps to dim, min/maj to perfect, aug to aug
+	*/
+	public Interval Widen(int amount)
+	{
+		var newOctaves = Octaves + (amount / 8);
+		var newSize = Size + (amount % 8);
+		var newQuality = Quality;
+
+		// adjust the new quality, if there is a mismatch between the new sizes
+		if (IsSizeMajorable(newSize) != IsSizeMajorable(newSize)) 
+		{
+			newQuality = Quality switch
+			{
+				'A' => 'A',
+				'd' => IsSizeMajorable(newSize) ? 'm' : 'd',
+				'm' => 'P',
+				'M' => 'P',
+				'P' => 'M',
+				_ => throw new ArgumentOutOfRangeException(nameof(Quality), "Quality must be 'd', 'm', 'P', 'M', 'A'.")
+			};
+		}
+
+		var output = Interval.Create(newSize, newQuality, newOctaves, IsInverted);
+		return output;
+	}
+	
+	/*
+	Add is the other definition of interval addition; it increases the 
+	raw semitone count and then converts that back into an interval, using
+	the mainline intervals mappings
+	*/
+	public Interval Add(Interval i)
+	{
+		var sum = TotalSemitones + i.TotalSemitones;
+		var negativeSum = (sum < 0) ? true : false;
+		var octaves = Math.Abs(sum) / 12;
+		var definition = _mainlineIntervals[Math.Abs(sum) % 12];
+
+		var output = Interval.Create(definition.s, definition.q, octaves, negativeSum);
+		return output;
+	}
+
+
 }
