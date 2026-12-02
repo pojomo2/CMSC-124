@@ -19,6 +19,7 @@ public enum TokenType
     SLASH_SLASH_EQUAL, MODULO_EQUAL,
 
     // Literals.
+    DURATION, INTERVAL, PITCH,
     IDENTIFIER, STRING, DOUBLE, INTEGER, CHARACTER, LEFT_BRACKET, RIGHT_BRACKET,
 
     // Keywords — special values.
