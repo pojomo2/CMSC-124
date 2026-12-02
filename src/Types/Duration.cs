@@ -44,10 +44,10 @@ internal sealed record Duration
 	// Duration arithmetic methods {r}
 	public Duration Add(Duration other)
 	{		
-		// convert both durations to the lower denominator :)
+		// convert both durations to the lower denominator :D
 		(Duration bigD, Duration smallD) = (Denominator > other.Denominator) ? (this, other) : (other, this);
 
-		int newDenominator = smallD.Denominator; // keep the smaller denominator for simplicity;
+		int newDenominator = bigD.Denominator; // keep the smaller denominator for simplicity;
 		int newNumerator = smallD.Numerator + (bigD.Numerator * (bigD.Denominator / smallD.Denominator));
 
 		return Create(newNumerator, newDenominator);

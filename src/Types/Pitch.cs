@@ -74,12 +74,45 @@ internal sealed record Pitch
 	*/
     public Pitch Shift(int letterSteps, int semitones)
     {
-        int position = Octave * 7 + LetterOrder.IndexOf(Letter) + letterSteps;
-        int newOctave = FloorDiv(position, 7);
-        char newLetter = LetterOrder[position - newOctave * 7];
+		// we prioritize holding true to the letterSteps
+
+		// shiftedPos is the full position of the pitch in terms of
+		// letters, NOT in terms of pure semitones!
+        int shiftedPos = (Octave * 7) + LetterOrder.IndexOf(Letter) + letterSteps;
+        int newOctave = FloorDiv(shiftedPos, 7);
+
+		// if we actually want to get the index of the letter, though
+		// we'll have to cut out the octaves
+        char newLetter = LetterOrder[shiftedPos - (newOctave * 7)];
 
         int targetMidi = MidiValue + semitones;
         int accidental = targetMidi - NaturalMidi(newLetter, newOctave);
+		
+		/*
+		iteratively move up or down to different letters, even when
+		it breaks the letterSteps, if the accidental <-1 or >1
+
+		this can happen when dealing with dim/aug intervals, and is largely 
+		considered idiomatic in music instead of doing double-sharps/flats
+		(trust me bro)
+		*/
+		while (accidental < -1)
+		{
+			// we cut out two flats and convert it to a note distance
+			accidental += 2;
+			shiftedPos -= 1;
+		}
+
+		while (accidental > 1)
+		{
+			// the opposite
+			accidental -= 2;
+			shiftedPos += 1;
+		}
+
+		// recalculate the letter & newOctave if anything changed...
+		newOctave = FloorDiv(shiftedPos, 7);
+		newLetter = LetterOrder[shiftedPos - newOctave * 7];
 
         // Create() rejects results w double sharps/flats or leaving 0-127
         return Create(newLetter, accidental, newOctave);
@@ -94,7 +127,7 @@ internal sealed record Pitch
         return $"@{Letter}{acc}{Octave}";   // prints the spelling as written
     }
 
-	// calculate the MIDI value of a natural pitch (no accidental) from its letter and octave
+	// calculate the MIDI value of the natural pitch (no accidental) from its letter and octave
     private static int NaturalMidi(char letter, int octave) =>
         (octave + 1) * 12 + LetterSemitone[LetterOrder.IndexOf(letter)];
 

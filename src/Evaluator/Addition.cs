@@ -18,17 +18,17 @@ internal static class Addition
 
         return (left, right) switch
         {
-            (long a, long b)     => (object)LongAddition(op, a, b),
-            (double a, double b) => (object)DoubleAddition(op, a, b),
-            (long a, double b)   => (object)DoubleAddition(op, a, b),
-            (double a, long b)   => (object)DoubleAddition(op, a, b),
-            (string a, string b) => a + b, // just the default string addition built-into C#
-            // (Pitch p, Interval i)    => p.Add(i),
-            // (Interval i, Pitch p)    => p.Add(i),
-            // (Interval a, Interval b) => a.Add(b),
-            // (Duration a, Duration b) => a.Add(b),
-            // (Pitch a, Pitch b) => throw new RuntimeError(op, "Cannot add two pitches."),
-            _ => throw new RuntimeError(op, "Invalid combination of operands for addition.")
+            (long a, long b)     		=> (object)LongAddition(op, a, b),
+            (double a, double b) 		=> (object)DoubleAddition(op, a, b),
+            (long a, double b)   		=> (object)DoubleAddition(op, a, b),
+            (double a, long b)   		=> (object)DoubleAddition(op, a, b),
+            (string a, string b) 		=> a + b, // just the default string addition built-into C#
+			(Pitch p, Interval i)   	=> p.Shift(i.Size - 1, i.TotalSemitones),
+			(Interval i, Pitch p)		=> p.Shift(i.Size - 1, i.TotalSemitones),
+			(Interval a, Interval b)	=> a.Add(b),
+			(Duration a, Duration b)	=> a.Add(b),
+            (Pitch, Pitch) 				=> throw new RuntimeError(op, "Cannot add two pitches."),
+            _	=> throw new RuntimeError(op, "Invalid combination of operands for addition.")
         };
     }
 

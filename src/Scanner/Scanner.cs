@@ -482,7 +482,9 @@ public class Scanner
 
         // the wonky modulo makes it so that size goes from 1-7
         size = ((n - 1) % 7) + 1;
-        octaves = n / 7;
+
+        // octaves dont get a +1 because 'same octave' is not octave = 1
+        octaves = (n - 1) / 7;
 
         // *try* to create an interval out of this information, but
         // if still invalid, flag an error
