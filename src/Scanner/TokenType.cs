@@ -19,7 +19,7 @@ public enum TokenType
     SLASH_SLASH_EQUAL, MODULO_EQUAL,
 
     // Literals.
-    IDENTIFIER, STRING, NUMBER, CHARACTER, LEFT_BRACKET, RIGHT_BRACKET,
+    IDENTIFIER, STRING, DOUBLE, INTEGER, CHARACTER, LEFT_BRACKET, RIGHT_BRACKET,
 
     // Keywords — special values.
     TRUE, FALSE, NIL, AND, OR, NOT,
@@ -40,7 +40,7 @@ public enum TokenType
     SAY,
 
     // Keywords — built-in type names used by the `is` operator.
-    INTEGER, FLOAT, BOOLEAN, CHAR, STRING_TYPE,
+    // INTEGER, FLOAT, BOOLEAN, CHAR, STRING_TYPE,
 
     EOF
 }

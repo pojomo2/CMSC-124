@@ -122,24 +122,15 @@ class Evaluator : Expr.IVisitor<object?> {
             
             // (!) arithmetic operators
             case TokenType.MINUS:
-                CheckNumberOperands(expr.Operator, left, right);
-                return (double)left! - (double)right!;
+                return Subtraction.Apply(expr.Operator, left, right);
             case TokenType.PLUS:
-                if (left is double && right is double)
-                {
-                    return (double)left + (double)right;
-                }
-                if (left is string && right is string)
-                {
-                    return (string)left + (string)right;
-                }
-                throw new RuntimeError(expr.Operator, "Operands must be two numbers or two strings.");
+                return Addition.Apply(expr.Operator, left, right);
             case TokenType.SLASH:
-                CheckNumberOperands(expr.Operator, left, right);
-                return (double)left! / (double)right!;
+                return Division.Apply(expr.Operator, left, right);
             case TokenType.STAR:
-                CheckNumberOperands(expr.Operator, left, right);
-                return (double)left! * (double)right!;
+                var p = Multiplication.Apply(expr.Operator, left, right);
+                Console.WriteLine($"found object {p} of type {p.GetType()}");
+                return p;
         }
 
         // null is unreachable if the parser is fully implemented
@@ -180,8 +171,18 @@ class Evaluator : Expr.IVisitor<object?> {
         {
             null => "nil",
             bool b => b ? "true" : "false",
-            double d => d.ToString(CultureInfo.InvariantCulture),
+            long n => n.ToString(CultureInfo.InvariantCulture),
+            double d => StringifyDouble(d),
             _ => ob.ToString()!
         };
+    }
+
+    static string StringifyDouble(double d)
+    {
+        string s = d.ToString("R", CultureInfo.InvariantCulture);
+
+        // Only whole-looking results need a ".0"
+        if (s.IndexOfAny(new[] { '.', 'E' }) < 0) s += ".0";
+        return s;
     }
 }                                                                                                                                                                                                           
