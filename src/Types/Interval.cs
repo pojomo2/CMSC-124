@@ -1,10 +1,17 @@
-/*
+using Ileto;
 
+namespace Ileto;
+
+// Class: Interval.cs {gray}
+/*
+A lightweight record used under-the-hood as the value object for
+ any token of the Interval type.
+
+Also encapsulates its behavior (eg. in operations) within itself 
+rather than relying on the Evaluator to enforce those rules -- 
+so these methods can be used outside the Evaluator
 */
 
-using System.Drawing;
-using System.Runtime.CompilerServices;
-using Ileto;
 
 internal sealed record Interval
 {
