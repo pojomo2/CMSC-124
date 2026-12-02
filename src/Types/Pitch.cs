@@ -23,7 +23,7 @@ internal sealed record Pitch
     private const int MaxMidi = 127;
 
     private static readonly string LetterOrder = "CDEFGAB";
-    private static readonly int[] LetterSemitone = { 0, 2, 4, 5, 7, 9, 11 }; // indexed by LetterOrder
+    private static readonly int[] LetterSemitone = [ 0, 2, 4, 5, 7, 9, 11 ]; // indexed by LetterOrder
 
     // private constructor; every Pitch that exists has passed through factory validation
     private Pitch(char letter, int accidental, int octave)

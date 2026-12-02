@@ -362,7 +362,7 @@ public class Scanner
             Advance();
 
             // handle the case where the digit is multiple digits
-            if (IsDigit(Peek()))
+            if (IsDigit(PeekNext()))
             {
                 Error("Invalid pitch literal.");
                 return;
@@ -382,7 +382,7 @@ public class Scanner
 
         var parseSuccess = int.TryParse(
             octaveSubstr, // attempt to parse the source text 4th character onward (`@C#3`)
-            NumberStyles.None,
+            NumberStyles.AllowLeadingSign,
             CultureInfo.InvariantCulture, 
             out octave
         );
