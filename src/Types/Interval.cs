@@ -89,6 +89,7 @@ internal sealed record Interval
 	public static bool IsSizeMajorable(int n) { return MajorSemitones[n] != NA; }
 
 	// compute the raw number of semitones; used to compute enharmonic equivalence
+	public int SignedSize => IsInverted ? -Size : Size;
 	public int TotalSemitones => IsInverted ? -(BasicSemitones + (12 * Octaves)) : (BasicSemitones + (12 * Octaves));
 	public int BasicSemitones => Quality switch
 	{
@@ -174,6 +175,12 @@ internal sealed record Interval
 		var definition = _mainlineIntervals[Math.Abs(sum) % 12];
 
 		var output = Interval.Create(definition.s, definition.q, octaves, negativeSum);
+		return output;
+	}
+
+	public Interval Invert()
+	{
+		var output = Interval.Create(Size, Quality, Octaves, !IsInverted);
 		return output;
 	}
 
