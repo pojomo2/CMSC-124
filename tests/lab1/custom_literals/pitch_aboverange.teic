@@ -1,0 +1,4 @@
+# pitches can only go from a pure midi value of 0-127, which is C-1 to G9
+
+@G9
+@G#9

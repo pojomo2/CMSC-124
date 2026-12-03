@@ -1,9 +1,8 @@
 using System.Globalization;
 using System.Text;
 using Ileto;
+
 namespace Ileto;
-
-
 
 public class Scanner
 {
@@ -89,6 +88,9 @@ public class Scanner
         return _tokens;
     }
 
+
+    // features the mega-switch case that branches out into all the pattern
+    // matching rules
     private void ScanToken()
     {
         char c = Advance();
@@ -165,16 +167,22 @@ public class Scanner
                 break;
             
             case '&':
+                // attempt to match the AND operation
                 if (Match('&'))
                 {
                     AddToken(TokenType.AND);
                 }
                 else
                 {
-                    Error("Unexpected character.");
+                    // attempt to create an interval token, and flag an error if impossible
+                    Interval();
                 }
                 break;
             
+            case '@':
+                Pitch();
+                break;
+
             case '|':
                 if (Match('|'))
                 {
@@ -242,6 +250,7 @@ public class Scanner
         AddToken(type);
     }
 
+    // {v}
     private void Number()
     {
         while (IsDigit(Peek())) Advance();
@@ -303,11 +312,241 @@ public class Scanner
                 return;
             }
 
-            // safely add the token otherwise
-            AddToken(TokenType.INTEGER, n);
+            // start scanning a duration literal if the next character is a tilde
+            if (Peek() == '~')
+            {
+                Advance(); // consume the tilde
+                Duration((int)n);
+            } 
+            else
+            {
+                // safely add the token otherwise
+                AddToken(TokenType.INTEGER, n);
+            }
         }
     }
 
+
+    // {r}
+    private void Pitch()
+    {
+        /*
+        go into this method upon scanning `@`; pitches are defined
+        with the syntax `@ ['A'-'G'] ['#' | 'b` | '' ] ['-1' - '9']`
+        */
+
+        char letter;
+        int accidental;
+        int octave;
+
+        // handle the letter and accidental first
+        if (IsAlpha(Peek()))
+        {
+            letter = Advance();
+
+            // check for accidental
+            if (Peek() == '#' || Peek() == 'b')
+            {
+                accidental = (Advance() == '#') ? 1 : -1;
+            }
+            else
+            {
+                accidental = 0;
+            }
+        }
+        else
+        {
+            Error("Invalid pitch literal.");
+            return;
+        }
+        
+        // next, handle the octave, which must be a single digit (-1 to 9)
+        if (Peek() == '-')
+        {
+            Advance();
+        }
+
+        if (IsDigit(Peek()))
+        {
+            Advance();
+
+            // handle the case where the digit is multiple digits
+            if (IsDigit(PeekNext()))
+            {
+                Error("Invalid pitch literal.");
+                return;
+            }
+        }
+        else
+        {
+            Error("Invalid pitch literal.");
+            return;
+        }
+        
+        string text = _source.Substring(_start, _current - _start);
+
+        // the octave substring starts on the third character if no '#'/'b'; it sits
+        // on the fourth character otherwsie
+        string octaveSubstr = (accidental == 0) ? text.Substring(2) : text.Substring(3);
+
+        var parseSuccess = int.TryParse(
+            octaveSubstr, // attempt to parse the source text 4th character onward (`@C#3`)
+            NumberStyles.AllowLeadingSign,
+            CultureInfo.InvariantCulture, 
+            out octave
+        );
+
+        if (parseSuccess)
+        {
+            try
+            {
+                AddToken(TokenType.PITCH, Ileto.Pitch.Create(letter, accidental, octave));
+            }
+            catch (ArgumentOutOfRangeException)
+            {
+                // invalid inputs (errors thrown by the Pitch constructor) are caught here
+                Error("Invalid pitch literal.");
+            }
+        }
+        else
+        {
+            // an integer string thats also unparseable is flagged as well
+            Error("Invalid pitch literal.");
+        }
+    }
+
+
+    // {o}
+    private void Interval()
+    {
+        /*
+        go into this method upon scanning `&`; intervals are defined
+        with the syntax `& [d | m | P | M | A] [1-80]` 
+
+        (an 80th interval isnt the *exact* limit, but an approximate one; 
+        as long as the final semitone distance < 128 its all good (if not 
+        we catch an error thrown by the factory method)
+
+        ex. `&d5` = diminished fifth, `&P8` = perfect octave
+        */
+        
+        int size; 
+        int octaves;
+        char quality;
+
+        // scan for the first letter character (d, m, P, M or A)
+        if (IsAlpha(Peek()))
+        {
+            quality = Advance();
+
+            // if there is more than one letter, flag an error
+            if (IsAlpha(Peek()))
+            {
+                Error("Invalid interval literal.");
+                return;
+            }
+        }
+        else
+        {
+            Error("Invalid interval literal.");
+            return;
+        }
+
+        // scan for the raw size, which must be a positive integer (1-75)
+        if (!IsDigit(Peek()))
+        {
+            // if the next character is not a digit, flag an error
+            Error("Invalid interval literal.");
+            return;
+        }
+
+        while (IsDigit(Peek()))
+        {
+            Advance();
+        }
+
+        string text = _source.Substring(_start, _current - _start);
+        var parseSuccess = int.TryParse(
+                text.Substring(2), 
+                NumberStyles.None,
+                CultureInfo.InvariantCulture, 
+                out int n
+            );
+
+        // catch any overflows as lexical errors
+        if (parseSuccess == false)
+        {
+            Error("Invalid interval literal.");
+            return;
+        }
+
+        // the wonky modulo makes it so that size goes from 1-7
+        size = ((n - 1) % 7) + 1;
+
+        // octaves dont get a +1 because 'same octave' is not octave = 1
+        octaves = (n - 1) / 7;
+
+        // *try* to create an interval out of this information, but
+        // if still invalid, flag an error
+        try
+        {
+            var i = Ileto.Interval.Create(size, quality, octaves, false);
+            AddToken(TokenType.INTERVAL, i);
+        }
+        catch (ArgumentOutOfRangeException)
+        {
+            Error("Invalid interval literal.");
+        }
+    }
+
+
+    // {y}
+    private void Duration(int numerator)
+    {
+        /*
+        go into this method upon scanning `~`; the first number scanned is
+        passed in; the syntax is `[integer] & [2^0 - 2^6]` 
+        */
+
+        // start scanning the denominator number
+        List<char> digits = new List<char>();
+        while(IsDigit(Peek())) { digits.Add(Advance()); }
+
+        if (digits.Count <= 0 || digits.Count >= 3)
+        {
+            Error("Invalid duration literal.");
+            return;
+        }
+
+        // parse the denominator number and attempt to create a Duration object with it
+        int denominator = 0;
+        var parseSuccess = int.TryParse(
+            string.Join("", digits),
+            NumberStyles.None,
+            CultureInfo.InvariantCulture, 
+            out denominator
+        );
+
+        if (parseSuccess == false)
+        {
+            Error("Invalid duration literal.");
+            return;
+        }
+
+        try
+        {
+            var d = Ileto.Duration.Create(numerator, denominator);
+            AddToken(TokenType.DURATION, d);
+        }
+        catch
+        {
+            Error("Invalid duration literal.");
+            return;
+        }
+    }
+
+
+    // {g}
     private void String()
     {
         var value = new StringBuilder();

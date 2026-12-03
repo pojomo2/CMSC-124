@@ -22,10 +22,10 @@ internal static class Subtraction
             (double a, double b) => (object)DoubleSub(op, a, b),
             (long a, double b)   => (object)DoubleSub(op, a, b),
             (double a, long b)   => (object)DoubleSub(op, a, b),
-            // (Pitch p, Interval i)    => p.Add(i),
-            // (Interval i, Pitch p)    => p.Add(i),
-            // (Interval a, Interval b) => a.Add(b),
-            // (Duration a, Duration b) => a.Add(b),
+			// FIX: pitch - pitch should produce an interval
+            (Pitch p, Interval i)    => PitchSub(op, p, i),
+            (Interval a, Interval b) => IntervalSub(op, a, b),
+            // FIX: duration - duration should succeed if the first ratio is larger
             // (Pitch a, Pitch b) => throw new RuntimeError(op, "Cannot add two pitches."),
             _ => throw new RuntimeError(op, "Invalid combination of operands for subtraction.")
         };
@@ -55,5 +55,19 @@ internal static class Subtraction
 		{
 			throw new RuntimeError(op, "Double result out of range.");
 		}
+	}
+
+
+	private static Pitch PitchSub(Token op, Pitch p, Interval i)
+	{
+		var inverted = i.Invert();
+		return p.Shift(inverted.SignedSize, inverted.TotalSemitones);
+	}
+
+
+	private static Interval IntervalSub(Token op, Interval a, Interval b)
+	{
+		var inverted = b.Invert();
+		return a.Add(inverted);
 	}
 }
