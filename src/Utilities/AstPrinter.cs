@@ -50,5 +50,17 @@ internal sealed class AstPrinter : Expr.IVisitor<string>
         return builder.Append(')').ToString();
     }
 
+    //Implements the AST visitor method for variable-expression nodes
+    /*
+        Expr.Variable represents code like score.
+        expr.Name is the identifier token.
+        Lexeme is the original text of that identifier.
+        It returns that text so AstPrinter can print the variable name.
+    */
+    public string VisitVariableExpr(Expr.Variable expr)
+    {
+        return expr.Name.Lexeme;
+    }
+
 
 }

@@ -76,15 +76,16 @@ public class Program
         string source = File.ReadAllText(path);
         var tokens = new Scanner(source).ScanTokens();
         var parser = new Parser(tokens);
-        var finalExpr = parser.Parse();
 
+        List<Stmt> statements = parser.Parse();
         if (HadError)
-        {
             Environment.Exit(65);
+
+        foreach (Stmt statement in statements)
+        {
+            Console.WriteLine(statement);
         }
 
-        var prettyPrinter = new AstPrinter();
-        Console.WriteLine(prettyPrinter.Print(finalExpr));
     }
 
 
@@ -107,18 +108,16 @@ public class Program
         var parser = new Parser(tokens);
         var finalExpr = parser.Parse();
 
-        // exit early if a static error was found
-        if (HadError || finalExpr == null)
-        {
-            Environment.Exit(65);
-        }
+        List<Stmt> statements = parser.Parse();
 
-        evaluator.Interpret(finalExpr);
+        // exit early if a static error was found
+        if (HadError)
+            Environment.Exit(65);
         
+        evaluator.Interpret(statements);
+
         if (HadRuntimeError)
-        {
             Environment.Exit(70);
-        }
     }
 
 
@@ -159,6 +158,17 @@ public class Program
 
         // // walk the resulting ASTs via the evaluator
         // evaluator.Interpret(expression);
+
+        Scanner scanner = new Scanner(source);
+        List<Token> tokens = scanner.ScanTokens();
+
+        if (HadError) return;
+
+        Parser parser = new Parser(tokens);
+        List<Stmt> statements = parser.Parse();
+
+        if (HadError) return;
+        evaluator.Interpret(statements);
     }
 
 
