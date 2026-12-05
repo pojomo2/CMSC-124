@@ -1,44 +1,61 @@
-using Ileto;
-
+﻿using Ileto;
 namespace Ileto.Took;
 
 public abstract class Stmt
 {
-    public interface IVisitor<R>
-    {
-        R VisitExpressionStmt(Expression stmt);
-        R VisitPrintStmt(Print stmt);
-    }
+	public interface IVisitor<R>
+	{
+		R? VisitExpressionStmt(Expression expr);
+		R? VisitPrintStmt(Print expr);
+		R? VisitVarStmt(Var expr);
+	}
 
     public sealed class Expression : Stmt
     {
         public Expr Expr { get; }
 
-        public Expression(Expr expr)
-        {
-            Expr = expr;
-        }
-
+		public Expression(Expr expression)
+		{
+			Expr = expression;
+		}
+    
         public override R Accept<R>(IVisitor<R> visitor)
         {
             return visitor.VisitExpressionStmt(this);
         }
-    }
+	}
 
     public sealed class Print : Stmt
     {
-        public Expr Expr { get; }
+        public Expr Expression { get; }
 
-        public Print(Expr expr)
-        {
-            Expr = expr;
-        }
-
+		public Print(Expr expression)
+		{
+			Expression = expression;
+		}
+    
         public override R Accept<R>(IVisitor<R> visitor)
         {
             return visitor.VisitPrintStmt(this);
         }
-    }
+	}
 
-    public abstract R Accept<R>(IVisitor<R> visitor);
+    public sealed class Var : Stmt
+    {
+        public Token Name { get; }
+        public Expr Initializer { get; }
+
+		public Var(Token name, Expr initializer)
+		{
+			Name = name;
+			Initializer = initializer;
+		}
+    
+        public override R Accept<R>(IVisitor<R> visitor)
+        {
+            return visitor.VisitVarStmt(this);
+        }
+	}
+
+	public abstract R Accept<R>(IVisitor<R> visitor);
 }

@@ -5,10 +5,11 @@ public abstract class Expr
 {
 	public interface IVisitor<R>
 	{
-		R VisitBinaryExpr(Binary expr);
-		R VisitGroupingExpr(Grouping expr);
-		R VisitLiteralExpr(Literal expr);
-		R VisitUnaryExpr(Unary expr);
+		R? VisitBinaryExpr(Binary expr);
+		R? VisitGroupingExpr(Grouping expr);
+		R? VisitLiteralExpr(Literal expr);
+		R? VisitUnaryExpr(Unary expr);
+		R? VisitVariableExpr(Variable expr);
 	}
 
     public sealed class Binary : Expr
@@ -47,9 +48,9 @@ public abstract class Expr
 
     public sealed class Literal : Expr
     {
-        public Object? Value { get; }
+        public Object Value { get; }
 
-		public Literal(object? value)
+		public Literal(object value)
 		{
 			Value = value;
 		}
@@ -74,6 +75,21 @@ public abstract class Expr
         public override R Accept<R>(IVisitor<R> visitor)
         {
             return visitor.VisitUnaryExpr(this);
+        }
+	}
+
+    public sealed class Variable : Expr
+    {
+        public Token Name { get; }
+
+		public Variable(Token name)
+		{
+			Name = name;
+		}
+    
+        public override R Accept<R>(IVisitor<R> visitor)
+        {
+            return visitor.VisitVariableExpr(this);
         }
 	}
 

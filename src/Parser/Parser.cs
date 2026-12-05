@@ -1,6 +1,8 @@
 using System.Linq.Expressions;
 using System.Numerics;
 using System.Runtime.ConstrainedExecution;
+using System.Security.Principal;
+using System.Text.Json;
 using System.Text.RegularExpressions;
 using Ileto.Took;
 
@@ -16,7 +18,8 @@ methods to parse sub-expressions and constructs the AST nodes accordingly.
 */
 
 
-class Parser {
+class Parser
+{
     /* {r, 1}
     empty sentinel class used to unwind the parser upon error,
     without throwing an actual exception that would terminate the program;
@@ -30,21 +33,23 @@ class Parser {
 
     public Parser(List<Token> tokens)
     {
-        _tokens = tokens;   
+        _tokens = tokens;
     }
 
     // -> entry point that initiates parsing {o}
     //This parses a series of statements, as many as it can find until it hits the end of he input. 
 
-    List<Stmt> Parse()
+    public List<Stmt> Parse()
     {
         var statements = new List<Stmt>();
 
         while (!IsAtEnd())
         {
-            statements.Add(Statement());
-        }
+            Stmt? declaration = Declaration();
+            if (declaration != null)
+                statements.Add(declaration);
 
+        }
         return statements;
     }
 
@@ -58,23 +63,116 @@ class Parser {
         the entire expression being parsed, which is obtained through
         recursive calls inside Equality() and further down
         */
-        return Equality();
+        return Assignment;
+    }
+
+    //This is the declaration rule in the grammar. 
+    //The top level of a program is now a list of declarations
+    private Stmt? Declaration()
+    {
+        try {
+            if (Match(TokenType.VAR)) return VarDeclaration();
+
+            return Statement();
+        } catch (ParseError)
+        {
+            Synchronize();
+            return null;
+        }
     }
 
 
     //This func is used to parse through statements 
     private Stmt Statement()
     {
-        if (Match(PRINT)) return PrintStatement();
-
+        if (Match(TokenType.SAY))
+            return PrintStatement();
+        if (Match(TokenType.LEFT_BRACE))
+            return new Stmt.Block(Block());
+        
         return ExpressionStatement();
     }
+
+    //This func parses an expression followed by a semicolon and wraps it in a statement AST node
+    private Stmt ExpressionStatement()
+    {
+        Expr expr = Expression();
+        Consume(TokenType.SEMICOLON, "Expect ';' after expression.");
+        return new Stmt.Expression(expr);
+    }
+
+    private List<Stmt>  Block()
+    {
+        List<Stmt> statements = new List<Stmt>();
+
+        while(!Check(TokenType.RIGHT_BRACE) && !IsAtEnd())
+        {
+            statements.Add(Declaration());
+        }
+
+        Consume(TokenType.RIGHT_BRACE, "Expect '}' after block.");
+
+        return statements;
+
+    }
+
+    private Expr Assignment()
+    {
+        Expr expr = Equality();
+
+        if (Match(TokenType.EQUAL))
+        {
+            Token equals = Previous();
+            Expr value = Assignment();
+
+            if(expr is Expr.Variable variable)
+            {
+                Token name = variable.Name;
+                return new Expr.Assign(name, value);
+            }
+
+            LogParseError(equals, "Invalide assignment target.");
+        }
+
+        return expr;
+    }
+
+
+    //This func parses an expression after print, requires the semicolon
+    //and then returns an AST node containing that expression
 
     private Stmt PrintStatement()
     {
         Expr value = Expression();
         Consume(TokenType.SEMICOLON, "Expect ';' after value.");
-        return new Stmt.Expression(expr);
+        return new Stmt.Print(value);
+    }
+
+
+    //When the parser matches a var token, it branches to this function
+    //Checks if it has an '=' and ';'
+    //Then consumes the variable declaration
+
+    /* Reference from the book:
+    The parser has already matched the var token, so next it requires and consumes an identifier
+    token for the variable name.
+    Then, if it sees an = token, it knows there is an initializer expression and parses
+    it. Otherwise, it leaves the initializer null. Finally, it consumes the required
+    semicolon at the end of the statement. All this gets wrapped in a Stmt.Var syntax
+    tree node and we’re groovy.
+    */
+    private Stmt VarDeclaration()
+    {
+        Token name = Consume(TokenType.IDENTIFIER, "Expect variable name.");
+
+        Expr? initializer = null;
+        if (Match(TokenType.EQUAL))
+        {
+            initializer = Expression();
+        }
+
+        Consume(TokenType.SEMICOLON, "Expect ';' after the varaible declaration.");
+        return new Stmt.Var(name, initializer);
     }
 
     private Expr Equality()
@@ -95,10 +193,10 @@ class Parser {
     {
         Expr expr = Term();
 
-        while(Match(
-            TokenType.GREATER, 
-            TokenType.GREATER_EQUAL, 
-            TokenType.LESS, 
+        while (Match(
+            TokenType.GREATER,
+            TokenType.GREATER_EQUAL,
+            TokenType.LESS,
             TokenType.LESS_EQUAL
         ))
         {
@@ -113,9 +211,9 @@ class Parser {
     private Expr Term()
     {
         Expr expr = Factor();
-        
+
         while (Match(
-            TokenType.MINUS, 
+            TokenType.MINUS,
             TokenType.PLUS
         ))
         {
@@ -133,7 +231,7 @@ class Parser {
         Expr expr = Unary();
 
         while (Match(
-            TokenType.SLASH, 
+            TokenType.SLASH,
             TokenType.STAR
         ))
         {
@@ -148,7 +246,7 @@ class Parser {
     private Expr Unary()
     {
         if (Match(
-            TokenType.BANG, 
+            TokenType.BANG,
             TokenType.MINUS
         ))
         {
@@ -171,11 +269,16 @@ class Parser {
             return new Expr.Literal(Previous().Literal);
         }
 
+        if (Match(TokenType.IDENTIFIER))
+        {
+            return new Expr.Variable(Previous());
+        }
+
         if (Match(TokenType.LEFT_PAREN))
         {
             Expr expr = Expression();
             Consume(TokenType.RIGHT_PAREN, "Expect ')' after expression.");
-            return new Expr.Grouping(expr);                                         
+            return new Expr.Grouping(expr);
         }
 
         /*
@@ -212,7 +315,8 @@ class Parser {
     */
     private Token Consume(TokenType type, string message)
     {
-        if (Check(type)) {
+        if (Check(type))
+        {
             return Advance();
         }
         else
@@ -265,7 +369,7 @@ class Parser {
     {
         return _tokens[_current - 1];
     }
-    
+
 
     // -> error handling methods {r}
     /*
@@ -302,7 +406,7 @@ class Parser {
 
             // NOTE: the switch here returns if the current token is 
             // a keyword that indicates the start of a new statement
-            switch(Peek().Type)
+            switch (Peek().Type)
             {
                 case TokenType.FUNC:
                 case TokenType.VAR:
@@ -316,7 +420,7 @@ class Parser {
             }
 
             Advance();
-        } 
+        }
     }
 
 
