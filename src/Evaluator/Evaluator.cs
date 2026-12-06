@@ -162,9 +162,20 @@ class Evaluator :
         {
             case TokenType.NOT:
                 return !IsTruthy(right);
-             case TokenType.MINUS:
+            case TokenType.MINUS:
                 CheckNumberOperand(expr.Operator, right);
-                return -(double)right!;
+
+                return right switch
+                {
+                    int number => -number,
+                    long number => -number,
+                    float number => -number,
+                    double number => -number,
+                    _ => throw new RuntimeError(
+                        expr.Operator,
+                        "Operand must be a number."
+                    )
+                };
         }
 
         // null is unreachable if the parser is fully implemented
@@ -187,16 +198,16 @@ class Evaluator :
             // (!) comparison operators
             case TokenType.GREATER:
                 CheckNumberOperands(expr.Operator, left, right);
-                return (double)left! > (double)right!;
+                return ToDouble(left) > ToDouble(right);
             case TokenType.GREATER_EQUAL:
                 CheckNumberOperands(expr.Operator, left, right);
-                return (double)left! >= (double)right!;
+                return ToDouble(left) >= ToDouble(right);
             case TokenType.LESS:
                 CheckNumberOperands(expr.Operator, left, right);
-                return (double)left! < (double)right!;
+                return ToDouble(left) < ToDouble(right);
             case TokenType.LESS_EQUAL:
                 CheckNumberOperands(expr.Operator, left, right);
-                return (double)left! <= (double)right!;
+                return ToDouble(left) <= ToDouble(right);
             
             // (!) equality operators
             case TokenType.EQUAL_EQUAL:
@@ -220,6 +231,20 @@ class Evaluator :
         return null;
     }
 
+    private static double ToDouble(object? value)
+    {
+        return value switch
+        {
+            int number => number,
+            long number => number,
+            float number => number,
+            double number => number,
+            _ => throw new InvalidOperationException(
+                "Checked operand was not numeric."
+            )
+        };
+    }
+
     // Handles a variable-reference expression, such as `x`.
     // Looks up the variable's current value in the environment.
     public object? VisitVariableExpr(Expr.Variable expr)
@@ -241,13 +266,17 @@ class Evaluator :
     // -> helper methods handling the low-level evaluating {g}
     private void CheckNumberOperand(Token op, object? operand)
     {
-        if (operand is double) return;
+        if (operand is double or float or int or long) 
+            return;
+
         throw new RuntimeError(op, "Operand must be a number.");
     }
 
     private void CheckNumberOperands(Token op, object? left, object? right)
     {
-        if (left is double && right is double) return;
+        if ((left is double or float or int or long) && (right is double or float or int or long)) 
+            return;
+
         throw new RuntimeError(op, "Operands must be numbers.");
     }
 
@@ -260,9 +289,20 @@ class Evaluator :
 
     private bool IsEqual(object? a, object? b)
     {
-        if (a == null && b == null) return true;
-        if (a == null) return false;
+        if (a is System.Text.StringBuilder builderA)
+        a = builderA.ToString();
+
+        if (b is System.Text.StringBuilder builderB)
+            b = builderB.ToString();
+
+        if (a == null && b == null)
+            return true;
+
+        if (a == null)
+            return false;
+
         return object.Equals(a, b);
+
     }
 
     private string Stringify(object? ob)

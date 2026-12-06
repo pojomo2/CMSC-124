@@ -265,6 +265,7 @@ class Parser
         if (Match(TokenType.NIL)) return new Expr.Literal(null);
 
         if (Match(
+            TokenType.INTEGER,
             TokenType.DOUBLE, 
             TokenType.STRING, 
             TokenType.INTEGER, 
@@ -358,7 +359,14 @@ class Parser
     */
     private bool IsAtEnd()
     {
-        return Peek().Type == TokenType.EOF;
+
+        if (_tokens.Count == 0)
+        {
+            return true;
+        }
+
+        return _current >= _tokens.Count ||
+           _tokens[_current].Type == TokenType.EOF;
     }
 
     /*
@@ -366,6 +374,11 @@ class Parser
     */
     private Token Peek()
     {
+        if (IsAtEnd())
+        {
+            return _tokens[_tokens.Count - 1];
+        }
+
         return _tokens[_current];
     }
 
