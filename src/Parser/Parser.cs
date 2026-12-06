@@ -264,7 +264,14 @@ class Parser
         if (Match(TokenType.TRUE)) return new Expr.Literal(true);
         if (Match(TokenType.NIL)) return new Expr.Literal(null);
 
-        if (Match(TokenType.NUMBER, TokenType.STRING))
+        if (Match(
+            TokenType.DOUBLE, 
+            TokenType.STRING, 
+            TokenType.INTEGER, 
+            TokenType.PITCH,
+            TokenType.INTERVAL,
+            TokenType.DURATION
+        ))
         {
             return new Expr.Literal(Previous().Literal);
         }
