@@ -275,7 +275,14 @@ public class Scanner
 
         string text = _source.Substring(_start, _current - _start);
 
-        AddToken(TokenType.NUMBER, double.Parse(text, CultureInfo.InvariantCulture));
+        if (isFloat)
+        {
+            AddToken(TokenType.DOUBLE, double.Parse(text, CultureInfo.InvariantCulture));
+        }
+        else
+        {
+            AddToken(TokenType.INTEGER, long.Parse(text, CultureInfo.InvariantCulture));
+        }
     }
 
 
