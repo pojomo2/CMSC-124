@@ -1,3 +1,2 @@
 #!/usr/bin/env bash
-# filepath: /home/drewtc/Documents/UPV/CMSC 124/Lab/TEIC language/run
-dotnet run --nologo --project . -- "$@"
+dotnet run --no-build --configuration Release --project . -- "$@"

@@ -1,0 +1,6 @@
+{
+    "ext": ".teic",
+    "flag": "--eval",
+    "mode": "sidecar",
+    "run_entrypoint": "./run"
+}

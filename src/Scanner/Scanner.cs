@@ -275,55 +275,7 @@ public class Scanner
 
         string text = _source.Substring(_start, _current - _start);
 
-        if (isFloat)
-        {
-            // handle the tokenification of DOUBLES
-            var parseSuccess = double.TryParse(
-                text, 
-                NumberStyles.Float, 
-                CultureInfo.InvariantCulture,
-                out double d
-            );
-
-            // catch any overflows as lexical errors
-            if (parseSuccess == false || double.IsInfinity(d))
-            {
-                Error("Number literal out of range for double");
-                return;
-            }
-
-            // safely add the token otherwise
-            AddToken(TokenType.DOUBLE, d);
-        } 
-        else
-        {
-            // handle the tokenification of INTEGERS
-            var parseSuccess = long.TryParse(
-                text, 
-                NumberStyles.None,
-                CultureInfo.InvariantCulture, 
-                out long n
-            );
-
-            // catch any overflows as lexical errors
-            if (parseSuccess == false)
-            {
-                Error("Number literal out of range for integer.");
-                return;
-            }
-
-            // start scanning a duration literal if the next character is a tilde
-            if (Peek() == '~')
-            {
-                Advance(); // consume the tilde
-                Duration((int)n);
-            } 
-            else
-            {
-                // safely add the token otherwise
-                AddToken(TokenType.INTEGER, n);
-            }
-        }
+        AddToken(TokenType.NUMBER, double.Parse(text, CultureInfo.InvariantCulture));
     }
 
 

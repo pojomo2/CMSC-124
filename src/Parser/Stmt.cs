@@ -8,6 +8,7 @@ public abstract class Stmt
 		R? VisitExpressionStmt(Expression expr);
 		R? VisitPrintStmt(Print expr);
 		R? VisitVarStmt(Var expr);
+		R? VisitBlockStmt(Block expr);
 	}
 
     public sealed class Expression : Stmt
@@ -43,9 +44,9 @@ public abstract class Stmt
     public sealed class Var : Stmt
     {
         public Token Name { get; }
-        public Expr Initializer { get; }
+        public Expr? Initializer { get; }
 
-		public Var(Token name, Expr initializer)
+		public Var(Token name, Expr? initializer)
 		{
 			Name = name;
 			Initializer = initializer;
@@ -55,6 +56,21 @@ public abstract class Stmt
         {
             return visitor.VisitVarStmt(this);
         }
+	}
+
+	public sealed class Block : Stmt
+	{
+		public List<Stmt> Statements { get; }
+
+		public Block(List<Stmt> statements)
+		{
+			Statements = statements;
+		}
+
+		public override R Accept<R>(IVisitor<R> visitor)
+		{
+			return visitor.VisitBlockStmt(this);
+		}
 	}
 
 	public abstract R Accept<R>(IVisitor<R> visitor);
