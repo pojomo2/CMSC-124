@@ -1,0 +1,5 @@
+annotate assignment is right associative and its target is a plain name
+x = 1;
+x = y = 3;
+x = x + 1;
+p = p + &M3;

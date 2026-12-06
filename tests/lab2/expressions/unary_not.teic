@@ -1,0 +1,3 @@
+./run --parse tests/lab2/expressions/unary_not.teicannotate logical not, including chained
+!Yea;
+!!Nay;

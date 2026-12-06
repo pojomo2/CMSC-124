@@ -1,0 +1,5 @@
+annotate unary minus chains and binds tighter than * and binary -
+--3;
+-(4 + 5);
+2 - -3;
+-2 * 3;

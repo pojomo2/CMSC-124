@@ -1,0 +1,12 @@
+annotate integers print plain, doubles always carry a point, strings print quoted
+42;
+2.0;
+2.5;
+"hi";
+Yea;
+Nay;
+Nil;
+1;
+1.0;
+1 + 1.0;
+0.5 * 2;

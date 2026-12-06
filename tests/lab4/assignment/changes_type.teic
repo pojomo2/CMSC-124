@@ -1,0 +1,5 @@
+annotate the language is dynamically typed
+var s = "hi";
+say s;
+s = 3;
+say s;

@@ -160,7 +160,7 @@ class Evaluator :
         // method impl; for unary expressions
         switch (expr.Operator.Type)
         {
-            case TokenType.BANG:
+            case TokenType.NOT:
                 return !IsTruthy(right);
              case TokenType.MINUS:
                 CheckNumberOperand(expr.Operator, right);
@@ -213,7 +213,6 @@ class Evaluator :
                 return Division.Apply(expr.Operator, left, right);
             case TokenType.STAR:
                 var p = Multiplication.Apply(expr.Operator, left, right);
-                Console.WriteLine($"found object {p} of type {p.GetType()}");
                 return p;
         }
 

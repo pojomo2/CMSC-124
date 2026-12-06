@@ -133,7 +133,7 @@ public class Scanner
                 AddToken(Match('=') ? TokenType.STAR_EQUAL : TokenType.STAR);
                 break;
             case '!':
-                AddToken(Match('=') ? TokenType.BANG_EQUAL : TokenType.NOT);
+                AddToken(Match('=') ? TokenType.BANG_EQUAL : TokenType.BANG);
                 break;
             case '=':
                 AddToken(Match('=') ? TokenType.EQUAL_EQUAL : TokenType.EQUAL);
@@ -281,7 +281,7 @@ public class Scanner
         }
         else
         {
-            AddToken(TokenType.INTEGER, long.Parse(text, CultureInfo.InvariantCulture));
+            AddToken(TokenType.INTEGER, long.Parse(text, CultureInfo.InvariantCulture));    
         }
     }
 

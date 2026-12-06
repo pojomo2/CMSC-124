@@ -1,0 +1,4 @@
+annotate strings are equal by content, not by identity
+say "a" == "a";
+say "a" == "b";
+say "a" != "b";

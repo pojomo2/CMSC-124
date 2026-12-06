@@ -1,0 +1,4 @@
+annotate redeclaring in the same scope replaces the binding
+var x = 1;
+var x = 2;
+say x;

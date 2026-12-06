@@ -70,23 +70,27 @@ public class Program
     - Implemented in Lab 2
     - Can be run in isolation via --parse flag
     */ 
-    public static void RunParseFile(string path)
+    public static void RunParseFile(string stringPath)
     {
-        string source = File.ReadAllText(path);
+        string source = File.ReadAllText(stringPath);
         var tokens = new Scanner(source).ScanTokens();
         var parser = new Parser(tokens);
 
         List<Stmt> statements = parser.Parse();
+
         if (HadError)
+        {
             System.Environment.Exit(65);
+        }
+            
+
+        var printer = new AstPrinter();
 
         foreach (Stmt statement in statements)
         {
-            Console.WriteLine(statement);
+            Console.WriteLine(printer.Print(statement));
         }
-
     }
-
 
     /* {y}
     - Entry point into Evaluator.cs
@@ -221,4 +225,5 @@ public class Program
 
 
 }
+
 

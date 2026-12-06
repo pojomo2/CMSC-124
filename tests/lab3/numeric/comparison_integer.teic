@@ -1,0 +1,6 @@
+annotate integers are numbers and must be comparable
+say 1 < 2;
+say 2 <= 2;
+say 2 < 2;
+say 3 > 2;
+say 2 >= 3;

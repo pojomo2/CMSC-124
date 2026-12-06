@@ -1,0 +1,5 @@
+annotate full-line comment
+1 + 2; # trailing hash comment
+/# block
+comment #/ 3 * 4;
+say 5; annotate trailing keyword comment

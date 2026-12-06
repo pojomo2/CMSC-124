@@ -246,7 +246,7 @@ class Parser
     private Expr Unary()
     {
         if (Match(
-            TokenType.BANG,
+            TokenType.NOT,
             TokenType.MINUS
         ))
         {
