@@ -63,7 +63,7 @@ class Parser
         the entire expression being parsed, which is obtained through
         recursive calls inside Equality() and further down
         */
-        return Assignment;
+        return Assignment();
     }
 
     //This is the declaration rule in the grammar. 

@@ -26,7 +26,7 @@ class Evaluator :
     should belong to the global environment; especially important in REPL
     */
 
-        private readonly Environment environment = new();
+        private Environment environment = new();
         public void Interpret(Expr expression)
     {
         try
@@ -87,7 +87,7 @@ class Evaluator :
 
     public object? VisitBlockStmt(Stmt.Block stmt)
     {
-        ExecuteBlock(stmt.statements, new Environment(environment));
+        ExecuteBlock(stmt.Statements, new Environment(environment));
         return null;
     }
 
@@ -101,11 +101,13 @@ class Evaluator :
     //Evaluates a print statement, then writes its formatted value to the console
     public object? VisitPrintStmt(Stmt.Print stmt)
     {
-        object? value = Evaluate(stmt.Expr);
+        object? value = Evaluate(stmt.Expression);
         Console.WriteLine(Stringify(value));
         return null;
     }
 
+    // Handles a variable declaration statement, such as `var x = 1;`.
+    // Evaluates the initializer if present, then defines the variable in the environment.
     public object? VisitVarStmt(Stmt.Var stmt)
     {
         object? value = null;
@@ -167,11 +169,6 @@ class Evaluator :
 
         // null is unreachable if the parser is fully implemented
         return null;
-    }
-
-    public object VisitVariableExpr(Expr.Variable expr)
-    {
-        return environment.Get(expr.Name);
     }
 
     /*
@@ -237,23 +234,16 @@ class Evaluator :
     // Looks up the variable's current value in the environment.
     public object? VisitVariableExpr(Expr.Variable expr)
     {
-        throw new NotImplementedException(
-            $"Variable lookup for '{expr.Name.Lexeme}' is not implemented.");
+        return environment.Get(expr.Name);
     }
 
-    // Handles a variable declaration statement, such as `var x = 1;`.
-    // Evaluates the initializer if present, then defines the variable in the environment.
-    public object? VisitVarStmt(Stmt.Var stmt)
-    {
-        throw new NotImplementedException(
-            $"Variable declaration for '{stmt.Name.Lexeme}' is not implemented.");
-    }
+    
 
     //Visitor interface for expression assignments
-    public object? VisitAssignExpr(Expression.Assign expr)
+    public object? VisitAssignExpr(Expr.Assign expr)
     {
-        object? value = Evaluate(expr.value);
-        environment.Assign(expr.name, value);
+        object? value = Evaluate(expr.Value);
+        environment.Assign(expr.Name, value);
         return value;
     }
 

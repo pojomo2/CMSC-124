@@ -45,7 +45,7 @@ public class Program
         else
         {
             Console.Error.WriteLine("Usage: ./run [--tokenize | --parse | --eval] <file>");
-            Environment.Exit(64);
+            System.Environment.Exit(64);
         }
     }
 
@@ -79,7 +79,7 @@ public class Program
 
         List<Stmt> statements = parser.Parse();
         if (HadError)
-            Environment.Exit(65);
+            System.Environment.Exit(65);
 
         foreach (Stmt statement in statements)
         {
@@ -112,12 +112,12 @@ public class Program
 
         // exit early if a static error was found
         if (HadError)
-            Environment.Exit(65);
+            System.Environment.Exit(65);
         
         evaluator.Interpret(statements);
 
         if (HadRuntimeError)
-            Environment.Exit(70);
+            System.Environment.Exit(70);
     }
 
 

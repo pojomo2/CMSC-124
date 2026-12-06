@@ -37,6 +37,7 @@ internal sealed class AstPrinter : Expr.IVisitor<string>
         return Parenthesize(expr.Operator.Lexeme, expr.Right);
     }
 
+
     private string Parenthesize(string name, params Expr[] exprs)
     {
         var builder = new StringBuilder();
@@ -61,6 +62,12 @@ internal sealed class AstPrinter : Expr.IVisitor<string>
     {
         return expr.Name.Lexeme;
     }
+
+        public string VisitAssignExpr(Expr.Assign expr)
+    {
+        return Parenthesize(expr.Name.Lexeme, expr.Value);
+    }
+
 
 
 }

@@ -10,6 +10,7 @@ public abstract class Expr
 		R? VisitLiteralExpr(Literal expr);
 		R? VisitUnaryExpr(Unary expr);
 		R? VisitVariableExpr(Variable expr);
+        R? VisitAssignExpr(Assign expr);
 	}
 
     public sealed class Binary : Expr
@@ -94,4 +95,22 @@ public abstract class Expr
 	}
 
 	public abstract R Accept<R>(IVisitor<R> visitor);
+
+    public sealed class Assign : Expr
+    {
+        public Token Name { get; }
+        public Expr Value { get; }
+
+        public Assign(Token name, Expr value)
+        {
+            Name = name;
+            Value = value;
+        }
+
+        public override R Accept<R>(IVisitor<R> visitor)
+        {
+            return visitor.VisitAssignExpr(this);
+        }
+    }
+
 }

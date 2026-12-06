@@ -25,6 +25,7 @@ public static class GenerateAst
 
         var types = new List<string>
         {
+            "Assign   : Token name, Expr value",
             "Binary   : Expr left, Token operator, Expr right",
             "Grouping : Expr expression",
             "Literal  : Object value",
