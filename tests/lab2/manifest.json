@@ -1,1 +1,6 @@
-{   "ext": ".teic", "flag": "--parse", "mode": "sidebar", "run_entrypoint": "./run"}
+{   
+    "ext": ".teic", 
+    "flag": "--parse", 
+    "mode": "sidebar", 
+    "run_entrypoint": "./run"
+}
