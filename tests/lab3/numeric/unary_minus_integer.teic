@@ -1,3 +1,0 @@
-annotate negating an integer is ordinary arithmetic
-say -3;
-say 5 - -3;

@@ -1,7 +1,9 @@
-say 1.5 + 1;
-say 7.0 / 2;
-say 3 * 0.5;
-say 2.5 * 2;
-say 1.0 + 2.0;
-say -2.5;
-say 0.5 - 1;
+// a double anywhere makes the result a double
+1.5 + 1; // expect: 2.5
+7.0 / 2; // expect: 3.5
+5 / 2.0; // expect: 2.5
+3 * 0.5; // expect: 1.5
+2.5 * 2; // expect: 5.0
+1.0 + 2.0; // expect: 3.0
+1 + 2.0; // expect: 3.0
+0.5 - 1; // expect: -0.5

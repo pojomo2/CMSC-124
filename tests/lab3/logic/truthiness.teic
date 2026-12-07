@@ -1,0 +1,10 @@
+// truthiness rule: only Nay and Nil are falsey; 0 and "" are truthy
+!Yea; // expect: false
+!Nay; // expect: true
+!Nil; // expect: true
+!"hello"; // expect: false
+!""; // expect: false
+!0; // expect: false
+!!0; // expect: true
+not Nay; // expect: true
+not 0; // expect: false

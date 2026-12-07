@@ -1,6 +1,8 @@
+// integer arithmetic; answers worked out by hand
 2 + 3 * 4; // expect: 14
 (2 + 3) * 4; // expect: 20
 10 - 4 - 3; // expect: 3
 7 - 10; // expect: -3
 2 * 3 * 4; // expect: 24
 100 - 1 * 99; // expect: 1
+2 * 3 + 4 * 5; // expect: 26

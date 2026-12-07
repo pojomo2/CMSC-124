@@ -1,0 +1,4 @@
+// only top-level bare expressions echo; expressions inside a block are evaluated and discarded
+{ 1 + 2; }
+{ say 9; } // expect: 9
+3 + 4; // expect: 7

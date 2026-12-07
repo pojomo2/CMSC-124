@@ -1,0 +1,1 @@
+1.0 / 0; // expect runtime error: Double result out of range.

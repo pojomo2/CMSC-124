@@ -1,0 +1,7 @@
+// long expressions spanning equality, comparison, term, factor, unary and grouping
+(1 + 2) * 3 - 4 / (1 + 1) == 7; // expect: true
+1 + 2 < 4 == Yea; // expect: true
+1 + 2 * 3 - 4 / 2; // expect: 5
+2 * 3 + 4 * 5 - 6 / 3; // expect: 24
+-(2 + 3) * 4 + 20 / 5 >= -16; // expect: true
+not (1 > 2) == Yea; // expect: true

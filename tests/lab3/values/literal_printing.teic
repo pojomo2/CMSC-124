@@ -1,8 +1,9 @@
-say 42;
-say 0;
-say 2.0;
-say 2.5;
-say "hi";
-say Yea;
-say Nay;
-say Nil;
+// every literal evaluates to itself; ints print bare, doubles keep ".0"
+42; // expect: 42
+0; // expect: 0
+2.0; // expect: 2.0
+2.5; // expect: 2.5
+"hi"; // expect: hi
+Yea; // expect: true
+Nay; // expect: false
+Nil; // expect: nil

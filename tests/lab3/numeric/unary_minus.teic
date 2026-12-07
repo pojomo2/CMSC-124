@@ -1,0 +1,6 @@
+// unary minus on ints and doubles, chained and on groups
+-3; // expect: -3
+-2.5; // expect: -2.5
+5 - -3; // expect: 8
+--4; // expect: 4
+-(2 + 3); // expect: -5

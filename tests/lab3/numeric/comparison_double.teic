@@ -1,5 +1,5 @@
-say 1.5 < 2.5;
-say 2.5 <= 2.5;
-say 2.5 < 2.5;
-say 3.5 > 2.5;
-say 2.5 >= 3.5;
+1.5 < 2.5; // expect: true
+2.5 < 2.5; // expect: false
+2.5 <= 2.5; // expect: true
+3.5 > 2.5; // expect: true
+2.5 >= 3.5; // expect: false

@@ -1,4 +1,4 @@
-annotate stacking intervals: M3 + m3 = P5, M2 + M2 = M3, P4 + M2 = P5
-say &M3 + &m3;
-say &M2 + &M2;
-say &P4 + &M2;
+// stacking intervals: M3 + m3 = P5, M2 + M2 = M3, P4 + M2 = P5
+&M3 + &m3; // expect: &P5
+&M2 + &M2; // expect: &M3
+&P4 + &M2; // expect: &P5

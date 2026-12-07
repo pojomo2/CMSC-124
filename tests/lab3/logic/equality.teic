@@ -1,9 +1,11 @@
+// equality works across any pair of types; mismatched types are just unequal
 1 == 1; // expect: true
 1 != 2; // expect: true
 1 == 2; // expect: false
 Nil == Nil; // expect: true
 Yea == Yea; // expect: true
 Yea == Nay; // expect: false
+Yea != Nay; // expect: true
 1 == "1"; // expect: false
 Nil == 0; // expect: false
 2.5 == 2.5; // expect: true

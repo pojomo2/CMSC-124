@@ -1,6 +1,9 @@
-annotate integers are numbers and must be comparable
-say 1 < 2;
-say 2 <= 2;
-say 2 < 2;
-say 3 > 2;
-say 2 >= 3;
+// the equal-operand lines are the < versus <= boundary
+1 < 2; // expect: true
+2 < 2; // expect: false
+2 <= 2; // expect: true
+3 <= 2; // expect: false
+3 > 2; // expect: true
+2 > 2; // expect: false
+2 >= 2; // expect: true
+2 >= 3; // expect: false

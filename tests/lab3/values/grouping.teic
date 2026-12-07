@@ -1,0 +1,6 @@
+// grouping changes the tree; a redundant group does not
+(2 + 3) * 4; // expect: 20
+2 * (3 + 4); // expect: 14
+((1 + 2)) * 3; // expect: 9
+(5); // expect: 5
+(Yea); // expect: true
