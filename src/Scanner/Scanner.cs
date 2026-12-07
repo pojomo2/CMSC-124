@@ -304,13 +304,32 @@ public class Scanner
         else
         {
             // Whole-number literals are represented as long integers
-            AddToken(
-                TokenType.INTEGER,
-                long.Parse(
-                    text,
-                    CultureInfo.InvariantCulture
-                )
-            );
+            if (!long.TryParse(
+                text,
+                NumberStyles.None,
+                CultureInfo.InvariantCulture,
+                out long numerator))
+            {
+                Error("Integer literal out of range");
+                return;
+            }
+
+            //A tilde after an integer starts a duration literal, e.g. 1~4
+            if (Peek() == '~')
+            {
+                Advance(); //consume '~'
+
+                if(numerator > int.MaxValue)
+                {
+                    Error("Invalid duration literal");
+                    return;
+                }
+
+                Duration((int)numerator);
+                return;
+            }
+            
+            AddToken(TokenType.INTEGER, numerator);
         }
     }
 

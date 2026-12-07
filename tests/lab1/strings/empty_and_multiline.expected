@@ -1,0 +1,7 @@
+line 1 : Found STRING [lexeme: "", literal: ]
+line 1 : Found STRING [lexeme: "a b", literal: a b]
+line 3 : Found STRING [lexeme: "multi
+line", literal: multi
+line]
+line 4 : Found STRING [lexeme: "after", literal: after]
+line 5 : Found EOF [lexeme: , literal: n/a]
