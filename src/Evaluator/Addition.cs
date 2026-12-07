@@ -16,19 +16,29 @@ internal static class Addition
 			throw new RuntimeError(op, "Attempt to perform addition on null");
 		}
 
+		if (left is System.Text.StringBuilder leftBuilder)
+		{
+			left = leftBuilder.ToString();
+		}
+
+		if (right is System.Text.StringBuilder rightBuilder)
+		{
+			right = rightBuilder.ToString();
+		}
+
         return (left, right) switch
         {
-            (long a, long b)     		=> (object)LongAddition(op, a, b),
-            (double a, double b) 		=> (object)DoubleAddition(op, a, b),
-            (long a, double b)   		=> (object)DoubleAddition(op, a, b),
-            (double a, long b)   		=> (object)DoubleAddition(op, a, b),
-            (string a, string b) 		=> a + b, // just the default string addition built-into C#
-			(Pitch p, Interval i)   	=> p.Shift(i.Size - 1, i.TotalSemitones),
-			(Interval i, Pitch p)		=> p.Shift(i.Size - 1, i.TotalSemitones),
-			(Interval a, Interval b)	=> a.Add(b),
-			(Duration a, Duration b)	=> a.Add(b),
-            (Pitch, Pitch) 				=> throw new RuntimeError(op, "Cannot add two pitches."),
-            _	=> throw new RuntimeError(op, "Invalid combination of operands for addition.")
+            (long a, long b) => LongAddition(op, a, b),
+			(double a, double b) => DoubleAddition(op, a, b),
+			(long a, double b) => DoubleAddition(op, a, b),
+			(double a, long b) => DoubleAddition(op, a, b),
+			(string a, string b) => a + b,
+			(Pitch p, Interval i) => p.Shift(i.LetterSteps, i.TotalSemitones),
+			(Interval i, Pitch p) => p.Shift(i.LetterSteps, i.TotalSemitones),
+			(Interval a, Interval b) => a.Add(b),
+			(Duration a, Duration b) => a.Add(b),
+			(Pitch, Pitch) => throw new RuntimeError(op, "Cannot add two pitches."),
+			_ => throw new RuntimeError(op, "Invalid combination of operands for addition.")
         };
     }
 

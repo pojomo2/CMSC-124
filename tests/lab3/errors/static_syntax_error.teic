@@ -1,0 +1,3 @@
+annotate a file the parser rejects exits 65 and prints nothing to stdout
+say 1;
+say 1 +;

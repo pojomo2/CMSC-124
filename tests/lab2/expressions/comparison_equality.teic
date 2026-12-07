@@ -1,0 +1,5 @@
+annotate comparison binds tighter than equality; both are left associative
+1 < 2 == Yea;
+1 + 2 < 3 * 4 == Nay;
+1 == 2 != 3;
+1 <= 2 >= 0;

@@ -1,0 +1,5 @@
+line 1 : Found IDENTIFIER [lexeme: a, literal: n/a]
+line 5 : Found IDENTIFIER [lexeme: b, literal: n/a]
+line 7 : Found STRING [lexeme: "s", literal: s]
+line 7 : Found IDENTIFIER [lexeme: c, literal: n/a]
+line 8 : Found EOF [lexeme: , literal: n/a]

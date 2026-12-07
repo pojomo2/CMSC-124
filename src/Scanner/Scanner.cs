@@ -72,7 +72,7 @@ public class Scanner
 
     public List<Token> ScanTokens()
     {
-        while(!IsAtEnd())
+        while (!IsAtEnd())
         {
             // we are at the beginning of the next lexeme
             _start = _current;
@@ -80,11 +80,26 @@ public class Scanner
 
             if (_hadError)
             {
+                _tokens.Add(
+                    new Token(
+                        TokenType.EOF,
+                        "",
+                        null,
+                        _line
+                    )
+                );
                 return _tokens;
             }
         }
 
-        _tokens.Add(new Token(TokenType.EOF, "", null, _line));
+        _tokens.Add(
+            new Token(
+                TokenType.EOF,
+                "",
+                null,
+                _line
+            )
+        );
         return _tokens;
     }
 
@@ -94,7 +109,7 @@ public class Scanner
     private void ScanToken()
     {
         char c = Advance();
-        switch(c)
+        switch (c)
         {
             case '(':
                 AddToken(TokenType.LEFT_PAREN);
@@ -148,9 +163,9 @@ public class Scanner
                 AddToken(Match('=') ? TokenType.MODULO_EQUAL : TokenType.MODULO);
                 break;
             case '/':
-                if(Match('/'))
+                if (Match('/'))
                 {
-                    AddToken(Match('=') ? TokenType.SLASH_SLASH_EQUAL: TokenType.SLASH_SLASH);
+                    AddToken(Match('=') ? TokenType.SLASH_SLASH_EQUAL : TokenType.SLASH_SLASH);
                 }
                 else if (Match('#'))
                 {
@@ -165,7 +180,7 @@ public class Scanner
                     AddToken(TokenType.SLASH);
                 }
                 break;
-            
+
             case '&':
                 // attempt to match the AND operation
                 if (Match('&'))
@@ -178,7 +193,7 @@ public class Scanner
                     Interval();
                 }
                 break;
-            
+
             case '@':
                 Pitch();
                 break;
@@ -193,7 +208,7 @@ public class Scanner
                     Error("Unexpected character.");
                 }
                 break;
-            
+
             case '#':
                 // for single line comments, keep Advance-ing until newline or EOF
                 while (Peek() != '\n' && !IsAtEnd())
@@ -201,7 +216,7 @@ public class Scanner
                     Advance();
                 }
                 break;
-            
+
             case ' ':
             case '\r':
             case '\t':
@@ -218,7 +233,7 @@ public class Scanner
                 if (IsDigit(c))
                 {
                     Number();
-                } 
+                }
                 else if (IsAlpha(c))
                 {
                     Identifier();
@@ -253,35 +268,68 @@ public class Scanner
     // {v}
     private void Number()
     {
-        while (IsDigit(Peek())) Advance();
+        // Track whether the literal contains a decimal point
+        bool isDouble = false;
 
-        // define number literal-alphabet character concatenation as invalid
-        if (IsAlpha(Peek()))
+        // Consume the integer portion before the decimal point
+        while (char.IsDigit(Peek())) 
+            Advance();
+
+        // A dot is a decimal separator only when followed by another digit
+        if (Peek() == '.' &&
+            char.IsDigit(PeekNext()))
         {
-            Error("Invalid number literal.");
-            return;
+            isDouble = true;
+            Advance();
+
+            // Consume the fractional digits after the decimal point
+            while (char.IsDigit(Peek()))
+                Advance();
         }
 
-        bool isFloat = false;
-
-        // look for decimal dot
-        if (Peek() == '.' && IsDigit(PeekNext()))
-        {
-            isFloat = true;
-            Advance(); // Consume the "."
-
-            while(IsDigit(Peek())) Advance();
-        }
-
+        // Use the exact source text to preserve the literal's spelling
         string text = _source.Substring(_start, _current - _start);
 
-        if (isFloat)
+        if (isDouble)
         {
-            AddToken(TokenType.DOUBLE, double.Parse(text, CultureInfo.InvariantCulture));
+            // Decimal literals are represented as doubles
+            AddToken(
+                TokenType.DOUBLE,
+                double.Parse(
+                    text,
+                    CultureInfo.InvariantCulture
+                )
+            );
         }
         else
         {
-            AddToken(TokenType.INTEGER, long.Parse(text, CultureInfo.InvariantCulture));
+            // Whole-number literals are represented as long integers
+            if (!long.TryParse(
+                text,
+                NumberStyles.None,
+                CultureInfo.InvariantCulture,
+                out long numerator))
+            {
+                Error("Integer literal out of range");
+                return;
+            }
+
+            //A tilde after an integer starts a duration literal, e.g. 1~4
+            if (Peek() == '~')
+            {
+                Advance(); //consume '~'
+
+                if(numerator > int.MaxValue)
+                {
+                    Error("Invalid duration literal");
+                    return;
+                }
+
+                Duration((int)numerator);
+                return;
+            }
+            
+            AddToken(TokenType.INTEGER, numerator);
         }
     }
 
@@ -318,7 +366,7 @@ public class Scanner
             Error("Invalid pitch literal.");
             return;
         }
-        
+
         // next, handle the octave, which must be a single digit (-1 to 9)
         if (Peek() == '-')
         {
@@ -341,7 +389,7 @@ public class Scanner
             Error("Invalid pitch literal.");
             return;
         }
-        
+
         string text = _source.Substring(_start, _current - _start);
 
         // the octave substring starts on the third character if no '#'/'b'; it sits
@@ -351,7 +399,7 @@ public class Scanner
         var parseSuccess = int.TryParse(
             octaveSubstr, // attempt to parse the source text 4th character onward (`@C#3`)
             NumberStyles.AllowLeadingSign,
-            CultureInfo.InvariantCulture, 
+            CultureInfo.InvariantCulture,
             out octave
         );
 
@@ -388,8 +436,8 @@ public class Scanner
 
         ex. `&d5` = diminished fifth, `&P8` = perfect octave
         */
-        
-        int size; 
+
+        int size;
         int octaves;
         char quality;
 
@@ -426,9 +474,9 @@ public class Scanner
 
         string text = _source.Substring(_start, _current - _start);
         var parseSuccess = int.TryParse(
-                text.Substring(2), 
+                text.Substring(2),
                 NumberStyles.None,
-                CultureInfo.InvariantCulture, 
+                CultureInfo.InvariantCulture,
                 out int n
             );
 
@@ -469,7 +517,7 @@ public class Scanner
 
         // start scanning the denominator number
         List<char> digits = new List<char>();
-        while(IsDigit(Peek())) { digits.Add(Advance()); }
+        while (IsDigit(Peek())) { digits.Add(Advance()); }
 
         if (digits.Count <= 0 || digits.Count >= 3)
         {
@@ -482,7 +530,7 @@ public class Scanner
         var parseSuccess = int.TryParse(
             string.Join("", digits),
             NumberStyles.None,
-            CultureInfo.InvariantCulture, 
+            CultureInfo.InvariantCulture,
             out denominator
         );
 
@@ -515,7 +563,7 @@ public class Scanner
             if (Peek() == '\\')
             {
                 Advance(); // consume '\'
-                if(IsAtEnd())
+                if (IsAtEnd())
                 {
                     Error("Unterminated escape sequence.");
                     return;
@@ -523,7 +571,7 @@ public class Scanner
 
                 char escape = Advance();
 
-                switch(escape)
+                switch (escape)
                 {
                     case 'n': value.Append('\n'); break;
                     case 't': value.Append('\t'); break;
@@ -541,7 +589,7 @@ public class Scanner
             value.Append(Advance());
         }
 
-        if(IsAtEnd())
+        if (IsAtEnd())
         {
             Error("Untermianted string.");
             return;
@@ -550,12 +598,12 @@ public class Scanner
         Advance(); // consume the closing double-quote
 
         AddToken(TokenType.STRING, value);
-        
+
     }
 
     private void Character()
     {
-        while(Peek() != '\'' && !IsAtEnd())
+        while (Peek() != '\'' && !IsAtEnd())
         {
             if (Peek() == '\n') _line++;
             Advance();
@@ -582,11 +630,11 @@ public class Scanner
 
     private void BlockComment()
     {
-        while(!(Peek() == '#' && PeekNext() == '/') && !IsAtEnd())
+        while (!(Peek() == '#' && PeekNext() == '/') && !IsAtEnd())
         {
             if (Peek() == '\n') _line++;
             Advance();
-        } 
+        }
 
         if (IsAtEnd())
         {
@@ -603,8 +651,8 @@ public class Scanner
 
     private bool Match(Char expected)
     {
-        if(IsAtEnd()) return false;
-        if(_source[_current] != expected) return false;
+        if (IsAtEnd()) return false;
+        if (_source[_current] != expected) return false;
 
         _current++;
         return true;
@@ -618,14 +666,14 @@ public class Scanner
 
     private Char PeekNext()
     {
-        if(_current + 1 >= _source.Length) return '\0';
+        if (_current + 1 >= _source.Length) return '\0';
         return _source[_current + 1];
 
     }
 
     private bool IsAlpha(Char c)
     {
-        return (c >= 'a' && c <= 'z') || 
+        return (c >= 'a' && c <= 'z') ||
                (c >= 'A' && c <= 'Z') ||
                c == '_';
     }
@@ -647,7 +695,7 @@ public class Scanner
         return _current >= _source.Length;
     }
 
-    private char Advance() 
+    private char Advance()
     {
         _current++;
         return _source[_current - 1];

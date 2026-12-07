@@ -1,0 +1,8 @@
+say 42;
+say 0;
+say 2.0;
+say 2.5;
+say "hi";
+say Yea;
+say Nay;
+say Nil;

@@ -1,0 +1,4 @@
+annotate an assignment is an expression that yields the assigned value
+var x = 1;
+say x = 5;
+say x;

@@ -61,7 +61,7 @@ internal static class Subtraction
 	private static Pitch PitchSub(Token op, Pitch p, Interval i)
 	{
 		var inverted = i.Invert();
-		return p.Shift(inverted.SignedSize, inverted.TotalSemitones);
+		return p.Shift(inverted.LetterSteps, inverted.TotalSemitones);
 	}
 
 

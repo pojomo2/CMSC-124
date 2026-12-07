@@ -1,0 +1,10 @@
+annotate pitch and interval literals print as their source spelling
+@C4;
+@C#4;
+@Bb3;
+@C-1;
+@G9;
+&M3;
+&d5;
+&A4;
+&P8;

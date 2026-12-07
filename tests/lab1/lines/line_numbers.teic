@@ -1,0 +1,7 @@
+a
+
+# comment on line 3
+/# block comment
+spanning lines #/ b
+
+"s" c

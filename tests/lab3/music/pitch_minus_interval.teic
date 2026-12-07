@@ -1,0 +1,3 @@
+annotate a pitch moved down by an interval keeps correct letter spelling
+say @G4 - &P4;
+say @E4 - &M3;

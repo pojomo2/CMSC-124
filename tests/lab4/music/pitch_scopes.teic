@@ -1,0 +1,10 @@
+var p = @C4;
+{
+  var p = @D4;
+  say p;
+}
+say p;
+{
+  p = p + &M3;
+}
+say p;

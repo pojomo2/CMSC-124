@@ -31,7 +31,7 @@ public class Environment
         throw new RuntimeError(name, $"Undefined variable '{name.Lexeme}'.");
     }
 
-    public                                                                                                  void Define(string name, object? value)
+    public void Define(string name, object? value)
     {
         values[name] = value;
     }

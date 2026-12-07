@@ -1,0 +1,5 @@
+annotate groups change the tree; redundant groups still print as groups
+(1);
+((1 + 2));
+(1 + 2) * (3 - 4);
+-(-(1));

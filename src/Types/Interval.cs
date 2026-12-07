@@ -90,6 +90,9 @@ internal sealed record Interval
 
 	// compute the raw number of semitones; used to compute enharmonic equivalence
 	public int SignedSize => IsInverted ? -Size : Size;
+
+	public int LetterSteps => (IsInverted ? -1 : 1) * ((Size - 1) + (7 * Octaves));
+
 	public int TotalSemitones => IsInverted ? -(BasicSemitones + (12 * Octaves)) : (BasicSemitones + (12 * Octaves));
 	public int BasicSemitones => Quality switch
 	{
@@ -170,12 +173,18 @@ internal sealed record Interval
 	public Interval Add(Interval i)
 	{
 		var sum = TotalSemitones + i.TotalSemitones;
-		var negativeSum = (sum < 0) ? true : false;
-		var octaves = Math.Abs(sum) / 12;
-		var definition = _mainlineIntervals[Math.Abs(sum) % 12];
+		var negativeSum = sum < 0;
+		var abs = Math.Abs(sum);
 
-		var output = Interval.Create(definition.s, definition.q, octaves, negativeSum);
-		return output;
+		if (abs == 0) return Interval.Create(1, 'P', 0, false);   // unison
+
+		var octaves = (abs - 1) / 12;
+		var (size, quality) = _mainlineIntervals[(abs - 1) % 12];
+
+		// the scanner writes a perfect octave as unison + 1 octave (&P8); match it
+		if (size == 8) { size = 1; octaves += 1; }
+
+		return Interval.Create(size, quality, octaves, negativeSum);
 	}
 
 	public Interval Invert()

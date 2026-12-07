@@ -1,7 +1,7 @@
 line 1 : Found VAR [lexeme: var, literal: n/a]
 line 1 : Found IDENTIFIER [lexeme: count, literal: n/a]
 line 1 : Found EQUAL [lexeme: =, literal: n/a]
-line 1 : Found DOUBLE [lexeme: 5, literal: 5]
+line 1 : Found INTEGER [lexeme: 5, literal: 5]
 line 1 : Found SEMICOLON [lexeme: ;, literal: n/a]
 line 2 : Found PROCLAMATION [lexeme: proclamation, literal: n/a]
 line 2 : Found IDENTIFIER [lexeme: count_changed, literal: n/a]

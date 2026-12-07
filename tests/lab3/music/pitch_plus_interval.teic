@@ -1,0 +1,8 @@
+annotate a pitch moved up by an interval keeps correct letter spelling
+say @C4 + &M3;
+say @C4 + &P5;
+say @C4 + &m3;
+say @C#4 + &M3;
+say @Bb3 + &M2;
+say @E4 + &m2;
+say @C4 + &M2 + &M2;

@@ -1,0 +1,4 @@
+(block)
+(block (var a 1) (= a 2) (say a))
+(block (var a) (block (var b a)))
+(+ 1 2)

@@ -1,0 +1,9 @@
+var i = &P5;
+say i;
+{
+  i = &m3;
+}
+say i;
+var q = @C4;
+q = q + i;
+say q;

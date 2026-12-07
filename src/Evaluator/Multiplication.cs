@@ -40,7 +40,6 @@ internal static class Multiplication
 
 	private static long LongMult(Token op, long a, long b)
 	{
-		Console.WriteLine($"Longmulting {a} and {b}");
 		try
 		{
 			return checked(a * b);
@@ -53,7 +52,6 @@ internal static class Multiplication
 
 	private static double DoubleMult(Token op, double a, double b)
 	{
-		Console.WriteLine($"Dmulting {a} and {b}");
 		var prod = a * b;
 		
 		if (double.IsFinite(prod))

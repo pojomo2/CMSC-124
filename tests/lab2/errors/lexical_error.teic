@@ -1,0 +1,2 @@
+annotate a scanner error must be reported as exit 65, not crash the parser
+1 + 3abc;

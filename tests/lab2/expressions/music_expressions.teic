@@ -1,0 +1,6 @@
+annotate pitch/interval arithmetic parses with ordinary precedence and associativity
+@C4 + &M3;
+&P5 - &M3;
+@C4 + &M3 + &m3;
+(@C4 + &M3) - &m3;
+@C4 + &M3 == @E4;

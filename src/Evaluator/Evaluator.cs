@@ -160,11 +160,23 @@ class Evaluator :
         // method impl; for unary expressions
         switch (expr.Operator.Type)
         {
-            case TokenType.BANG:
+            case TokenType.NOT:
                 return !IsTruthy(right);
-             case TokenType.MINUS:
+            case TokenType.MINUS:
                 CheckNumberOperand(expr.Operator, right);
-                return -(double)right!;
+
+                return right switch
+            
+                {
+                    int number => (object)(-number),
+                    long number => (object)(-number),
+                    float number => (object)(-number),
+                    double number => (object)(-number),
+                    _ => throw new RuntimeError(
+                        expr.Operator,
+                        "Operand must be a number."
+                    )
+                };
         }
 
         // null is unreachable if the parser is fully implemented
@@ -187,16 +199,16 @@ class Evaluator :
             // (!) comparison operators
             case TokenType.GREATER:
                 CheckNumberOperands(expr.Operator, left, right);
-                return (double)left! > (double)right!;
+                return ToDouble(left) > ToDouble(right);
             case TokenType.GREATER_EQUAL:
                 CheckNumberOperands(expr.Operator, left, right);
-                return (double)left! >= (double)right!;
+                return ToDouble(left) >= ToDouble(right);
             case TokenType.LESS:
                 CheckNumberOperands(expr.Operator, left, right);
-                return (double)left! < (double)right!;
+                return ToDouble(left) < ToDouble(right);
             case TokenType.LESS_EQUAL:
                 CheckNumberOperands(expr.Operator, left, right);
-                return (double)left! <= (double)right!;
+                return ToDouble(left) <= ToDouble(right);
             
             // (!) equality operators
             case TokenType.EQUAL_EQUAL:
@@ -213,12 +225,25 @@ class Evaluator :
                 return Division.Apply(expr.Operator, left, right);
             case TokenType.STAR:
                 var p = Multiplication.Apply(expr.Operator, left, right);
-                Console.WriteLine($"found object {p} of type {p.GetType()}");
                 return p;
         }
 
         // null is unreachable if the parser is fully implemented
         return null;
+    }
+
+    private static double ToDouble(object? value)
+    {
+        return value switch
+        {
+            int number => number,
+            long number => number,
+            float number => number,
+            double number => number,
+            _ => throw new InvalidOperationException(
+                "Checked operand was not numeric."
+            )
+        };
     }
 
     // Handles a variable-reference expression, such as `x`.
@@ -242,13 +267,17 @@ class Evaluator :
     // -> helper methods handling the low-level evaluating {g}
     private void CheckNumberOperand(Token op, object? operand)
     {
-        if (operand is double) return;
+        if (operand is double or float or int or long) 
+            return;
+
         throw new RuntimeError(op, "Operand must be a number.");
     }
 
     private void CheckNumberOperands(Token op, object? left, object? right)
     {
-        if (left is double && right is double) return;
+        if ((left is double or float or int or long) && (right is double or float or int or long)) 
+            return;
+
         throw new RuntimeError(op, "Operands must be numbers.");
     }
 
@@ -261,9 +290,20 @@ class Evaluator :
 
     private bool IsEqual(object? a, object? b)
     {
-        if (a == null && b == null) return true;
-        if (a == null) return false;
+        if (a is System.Text.StringBuilder builderA)
+        a = builderA.ToString();
+
+        if (b is System.Text.StringBuilder builderB)
+            b = builderB.ToString();
+
+        if (a == null && b == null)
+            return true;
+
+        if (a == null)
+            return false;
+
         return object.Equals(a, b);
+
     }
 
     private string Stringify(object? ob)

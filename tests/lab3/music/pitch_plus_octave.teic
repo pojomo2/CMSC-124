@@ -1,0 +1,3 @@
+annotate a perfect octave raises a pitch by exactly one octave
+say @C4 + &P8;
+say @A4 + &P8;
