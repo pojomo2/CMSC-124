@@ -166,11 +166,12 @@ class Evaluator :
                 CheckNumberOperand(expr.Operator, right);
 
                 return right switch
+            
                 {
-                    int number => -number,
-                    long number => -number,
-                    float number => -number,
-                    double number => -number,
+                    int number => (object)(-number),
+                    long number => (object)(-number),
+                    float number => (object)(-number),
+                    double number => (object)(-number),
                     _ => throw new RuntimeError(
                         expr.Operator,
                         "Operand must be a number."
