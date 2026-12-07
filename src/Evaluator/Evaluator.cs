@@ -28,29 +28,39 @@ class Evaluator :
 
         private Environment environment = new();
         public void Interpret(Expr expression)
-    {
-        try
         {
-            object? value = Evaluate(expression);
-            Console.WriteLine(Stringify(value));
+            try
+            {
+                object? value = Evaluate(expression);
+                Console.WriteLine(Stringify(value));
+            }
+            catch (RuntimeError error)
+            {
+                Program.RuntimeError(error);
+            }
         }
-        catch (RuntimeError error)
-        {
-            Program.RuntimeError(error);
-        }
-    }
 
     //The interpreter accepts a list of statements and evaluates them
     public void Interpret(List<Stmt> statements)
     {
-        // since the entirety of the evaluator runs inside here,
-        // any RuntimeErrors that surface will be caught here
-        // and reported in the Ileto way, not the C# way
+        Interpret(statements, echoTopLevelExpressions: false);
+    }
+
+    public void Interpret(List<Stmt> statements, bool echoTopLevelExpressions)
+    {
         try
         {
             foreach (Stmt statement in statements)
-                Execute(statement);
-        } 
+            {
+                object? value = statement.Accept<object?>(this);
+
+                if (echoTopLevelExpressions &&
+                    statement is Stmt.Expression)
+                {
+                    Console.WriteLine(Stringify(value));
+                }
+            }
+        }
         catch (RuntimeError error)
         {
             Program.RuntimeError(error);
@@ -94,8 +104,7 @@ class Evaluator :
     // Evaluates an expression statement but discards its return value
     public object? VisitExpressionStmt(Stmt.Expression stmt)
     {
-        Evaluate(stmt.Expr);
-        return null;
+        return Evaluate(stmt.Expr);
     }
 
     //Evaluates a print statement, then writes its formatted value to the console

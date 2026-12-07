@@ -1,2 +1,2 @@
 #!/usr/bin/env bash
-dotnet run --no-build --configuration Release --project . -- "$@"
+dotnet run --configuration Release --project . -- "$@"

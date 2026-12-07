@@ -165,7 +165,10 @@ public class Scanner
             case '/':
                 if (Match('/'))
                 {
-                    AddToken(Match('=') ? TokenType.SLASH_SLASH_EQUAL : TokenType.SLASH_SLASH);
+                    while (Peek() != '\n' && !IsAtEnd())
+                    {
+                        Advance();
+                    }
                 }
                 else if (Match('#'))
                 {
