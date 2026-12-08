@@ -1,0 +1,3 @@
+// a syntax error anywhere means nothing runs: the say below must print nothing
+say 1;
+var = 2; // expect error: Expect variable name.

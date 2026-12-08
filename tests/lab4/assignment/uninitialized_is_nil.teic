@@ -1,4 +1,0 @@
-var x;
-say x;
-x = 4;
-say x;

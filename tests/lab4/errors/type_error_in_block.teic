@@ -1,0 +1,4 @@
+{
+  var s = "a";
+  say s - 1; // expect runtime error: Invalid combination of operands for subtraction.
+}

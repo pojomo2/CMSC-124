@@ -1,0 +1,7 @@
+// declarations, assignments and blocks with no say produce no output
+var a = 1; // expect nothing
+{
+  var a = 2;
+  a = 3;
+}
+a = 4;

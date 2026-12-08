@@ -1,9 +1,10 @@
+// C4 up a minor third is Eb4
 var i = &P5;
-say i;
+say i; // expect: &P5
 {
   i = &m3;
 }
-say i;
+say i; // expect: &m3
 var q = @C4;
 q = q + i;
-say q;
+say q; // expect: @Eb4

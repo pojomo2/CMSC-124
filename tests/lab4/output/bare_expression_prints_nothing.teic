@@ -1,0 +1,5 @@
+// plain ./run never echoes; only say prints (this is what --eval does differently)
+3 + 4; // expect nothing
+"a" + "b";
+var a = 1;
+a;

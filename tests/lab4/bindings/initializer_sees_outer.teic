@@ -1,0 +1,7 @@
+// the initializer is evaluated before the new binding exists, so it reads the OUTER x
+var x = 1;
+{
+  var x = x + 1;
+  say x; // expect: 2
+}
+say x; // expect: 1

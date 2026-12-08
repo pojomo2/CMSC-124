@@ -1,0 +1,5 @@
+// the block's t is gone, and assignment refuses to create a new one
+{
+  var t = 1;
+}
+t = 2; // expect runtime error: Undefined variable 't'.

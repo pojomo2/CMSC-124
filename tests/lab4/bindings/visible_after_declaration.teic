@@ -1,0 +1,8 @@
+// a local binding becomes visible only at its declaration: the first say still reads the outer a
+var a = 1;
+{
+  say a; // expect: 1
+  var a = 2;
+  say a; // expect: 2
+}
+say a; // expect: 1

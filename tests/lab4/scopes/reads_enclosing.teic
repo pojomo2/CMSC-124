@@ -1,4 +1,4 @@
 var a = 1;
 {
-  say a;
+  say a; // expect: 1
 }

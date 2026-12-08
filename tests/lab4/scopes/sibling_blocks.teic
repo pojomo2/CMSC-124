@@ -1,0 +1,11 @@
+// two blocks at the same level do not see each other's locals, and neither touches the global a
+var a = 0;
+{
+  var a = 1;
+  say a; // expect: 1
+}
+{
+  var a = 2;
+  say a; // expect: 2
+}
+say a; // expect: 0

@@ -1,4 +1,5 @@
+// x: 1 -> 2 -> 6
 var x = 1;
 x = x + 1;
 x = x * 3;
-say x;
+say x; // expect: 6

@@ -1,10 +1,10 @@
 var p = @C4;
 {
   var p = @D4;
-  say p;
+  say p; // expect: @D4
 }
-say p;
+say p; // expect: @C4
 {
   p = p + &M3;
 }
-say p;
+say p; // expect: @E4

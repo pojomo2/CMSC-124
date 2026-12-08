@@ -1,0 +1,11 @@
+// leaving a block restores the enclosing scope each time
+var x = "outer";
+{
+  var x = "inner";
+  {
+    var y = "deep";
+    say x; // expect: inner
+  }
+  say x; // expect: inner
+}
+say x; // expect: outer

@@ -1,0 +1,5 @@
+// after the first error the parser synchronizes and keeps going, so both are reported
+say 1;
+var = 2; // expect error: Expect variable name.
+say 3;
+say ; // expect error: Expected an expression.

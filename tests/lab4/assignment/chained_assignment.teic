@@ -1,5 +1,6 @@
+// assignment is right-associative: a = b = 3 means a = (b = 3)
 var a;
 var b;
 a = b = 3;
-say a;
-say b;
+say a; // expect: 3
+say b; // expect: 3

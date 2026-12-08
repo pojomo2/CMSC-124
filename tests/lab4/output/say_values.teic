@@ -1,0 +1,8 @@
+say "hi"; // expect: hi
+say 42; // expect: 42
+say 2.0; // expect: 2.0
+say Yea; // expect: true
+say Nay; // expect: false
+say Nil; // expect: nil
+say 1 + 2 * 3; // expect: 7
+say "a" + "b"; // expect: ab
