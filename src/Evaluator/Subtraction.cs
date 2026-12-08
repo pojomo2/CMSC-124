@@ -98,4 +98,17 @@ internal static class Subtraction
 			throw new RuntimeError(op, "Result out of range.");
 		}
 	}
+
+
+	private static Duration DurationDuration(Token op, Duration a, Duration b)
+	{
+		try
+		{
+			return a.Subtract(b);
+		}
+		catch
+		{
+			throw new RuntimeError(op, "First duration must be greater than the second.");
+		}
+	}
 }

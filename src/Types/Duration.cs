@@ -19,7 +19,7 @@ internal sealed record Duration
 	public int Numerator { get; }
 	public int Denominator { get; }
 
-	private static readonly HashSet<int> _validDenominators = new() { 1, 2, 4, 8, 16, 32, 64 };
+	private static readonly HashSet<int> _validDenominators = [ 1, 2, 4, 8, 16, 32, 64 ];
 
 	// Duration initialization {o}
 	// private constructor; every Duration that exists has passed through factory validation
@@ -42,17 +42,49 @@ internal sealed record Duration
 
 
 	// Duration arithmetic methods {r}
-	public Duration Add(Duration other)
-	{		
+	public static int SixtyFourthValue(Duration d)
+	{
+		var quotient = 64 / d.Denominator;
+		return d.Numerator * quotient;
+	}
+
+	public static (Duration a, Duration b) Similarize(Duration a, Duration b)
+	{
 		// convert both durations to the lower denominator :D
-		(Duration bigD, Duration smallD) = (Denominator > other.Denominator) ? (this, other) : (other, this);
+		(Duration bigD, Duration smallD) = (a.Denominator > b.Denominator) ? (a, b) : (b, a);
 
 		int newDenominator = bigD.Denominator; // keep the smaller denominator for simplicity;
 		int newNumerator = smallD.Numerator + (bigD.Numerator * (bigD.Denominator / smallD.Denominator));
+		var newSmall = Duration.Create(newNumerator, newDenominator);
 
-		return Create(newNumerator, newDenominator);
+		return (bigD, newSmall);
 	}
 
+	public Duration Add(Duration other)
+	{		
+		var similars = Similarize(this, other);
+		var newDenom = similars.a.Denominator;
+		var newNumer = similars.a.Numerator + similars.b.Numerator;
+
+		return Create(newNumer, newDenom);
+	}
+
+	public Duration Subtract(Duration other)
+	{
+		if (SixtyFourthValue(this) < SixtyFourthValue(other))
+		{
+			var similars = Similarize(this, other);
+			var newDenom = similars.a.Denominator;
+			var newNumer = Math.Abs(similars.a.Numerator - similars.b.Numerator);
+
+			return Create(newNumer, newDenom);
+		}
+		else
+		{
+			throw new ArgumentException();
+		}
+	}
+	
 
 	public override string ToString()
     {
