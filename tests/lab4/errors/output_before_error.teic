@@ -1,0 +1,4 @@
+// output before the failing line must still appear; nothing runs after it
+say 1; // expect: 1
+say y; // expect runtime error: Undefined variable 'y'.
+say 3;

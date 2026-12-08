@@ -1,0 +1,5 @@
+// (x = 2) yields 2, so y is 2 + 3 = 5 and x is now 2
+var x = 1;
+var y = (x = 2) + 3;
+say y; // expect: 5
+say x; // expect: 2

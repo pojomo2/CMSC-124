@@ -1,0 +1,2 @@
+// assignment never creates a binding
+y = 1; // expect runtime error: Undefined variable 'y'.

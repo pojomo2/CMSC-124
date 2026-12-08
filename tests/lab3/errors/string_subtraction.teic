@@ -1,0 +1,1 @@
+"a" - 1; // expect runtime error: Invalid combination of operands for subtraction.

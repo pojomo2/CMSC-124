@@ -1,3 +1,4 @@
-annotate + joins two strings
-say "a" + "b";
-say "hi" + " there";
+"a" + "b"; // expect: ab
+"hi" + " there"; // expect: hi there
+"hello" + " " + "world"; // expect: hello world
+"" + "x"; // expect: x

@@ -1,0 +1,4 @@
+// design decision: redeclaring a name in the same scope is legal and replaces the binding
+var x = 1;
+var x = 2;
+say x; // expect: 2

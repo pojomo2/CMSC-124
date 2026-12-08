@@ -1,5 +1,6 @@
+// no local x, so assignment walks out and changes the outer one
 var x = 1;
 {
   x = 2;
 }
-say x;
+say x; // expect: 2

@@ -1,0 +1,5 @@
+{
+  {
+    say nope; // expect runtime error: Undefined variable 'nope'.
+  }
+}

@@ -1,3 +1,2 @@
-annotate a perfect octave raises a pitch by exactly one octave
-say @C4 + &P8;
-say @A4 + &P8;
+@C4 + &P8; // expect: @C5
+@A4 + &P8; // expect: @A5

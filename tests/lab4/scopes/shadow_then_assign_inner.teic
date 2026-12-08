@@ -1,7 +1,8 @@
+// the same assignment now finds the inner x first, so the outer x is untouched
 var x = 1;
 {
   var x = 2;
   x = 3;
-  say x;
+  say x; // expect: 3
 }
-say x;
+say x; // expect: 1

@@ -1,2 +1,1 @@
-say 9223372036854775807;
-say 9223372036854775807 + 1;
+9223372036854775807 + 1; // expect runtime error: Integer overflow.

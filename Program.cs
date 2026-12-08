@@ -42,9 +42,14 @@ public class Program
         {
             RunEvaluateFile(args[1]);
         }
+        else if (args.Length == 1 && !args[0].StartsWith("--"))
+        {
+            RunFile(args[0]);
+        }
         else
         {
-            Console.Error.WriteLine("Usage: ./run [--tokenize | --parse | --eval] <file>");
+            Console.Error.WriteLine(
+                "Usage: ./run [--tokenize | --parse | --eval] <file>");
             System.Environment.Exit(64);
         }
     }
@@ -115,6 +120,27 @@ public class Program
         if (HadError)
             System.Environment.Exit(65);
         
+        evaluator.Interpret(statements, echoTopLevelExpressions: true);
+
+        if (HadRuntimeError)
+            System.Environment.Exit(70);
+    }
+
+    private static void RunFile(string path)
+    {
+        string source = File.ReadAllText(path);
+        var scanner = new Scanner(source);
+        var tokens = scanner.ScanTokens();
+
+        if (HadError)
+            System.Environment.Exit(65);
+
+        var parser = new Parser(tokens);
+        List<Stmt> statements = parser.Parse();
+
+        if (HadError)
+            System.Environment.Exit(65);
+
         evaluator.Interpret(statements);
 
         if (HadRuntimeError)
@@ -169,7 +195,7 @@ public class Program
         List<Stmt> statements = parser.Parse();
 
         if (HadError) return;
-        evaluator.Interpret(statements);
+        evaluator.Interpret(statements, echoTopLevelExpressions: true);
     }
 
 

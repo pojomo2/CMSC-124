@@ -1,4 +1,5 @@
-annotate strings are equal by content, not by identity
-say "a" == "a";
-say "a" == "b";
-say "a" != "b";
+// strings compare by content, including a concatenated result
+"a" == "a"; // expect: true
+"a" == "b"; // expect: false
+"a" != "b"; // expect: true
+"ab" == "a" + "b"; // expect: true

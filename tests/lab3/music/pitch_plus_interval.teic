@@ -1,8 +1,8 @@
-annotate a pitch moved up by an interval keeps correct letter spelling
-say @C4 + &M3;
-say @C4 + &P5;
-say @C4 + &m3;
-say @C#4 + &M3;
-say @Bb3 + &M2;
-say @E4 + &m2;
-say @C4 + &M2 + &M2;
+// a pitch moved up keeps correct letter spelling
+@C4 + &M3; // expect: @E4
+@C4 + &P5; // expect: @G4
+@C4 + &m3; // expect: @Eb4
+@C#4 + &M3; // expect: @E#4
+@Bb3 + &M2; // expect: @C4
+@E4 + &m2; // expect: @F4
+@C4 + &M2 + &M2; // expect: @E4

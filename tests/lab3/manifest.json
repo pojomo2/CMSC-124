@@ -1,6 +1,7 @@
 {
     "ext": ".teic",
     "flag": "--eval",
-    "mode": "sidecar",
-    "run_entrypoint": "./run"
+    "mode": "inline",
+    "run_entrypoint": "./run",
+    "comment_prefix": "//"
 }

@@ -1,0 +1,7 @@
+// one variable can hold different types over time
+var s = "hi";
+say s; // expect: hi
+s = 3;
+say s; // expect: 3
+s = Yea;
+say s; // expect: true

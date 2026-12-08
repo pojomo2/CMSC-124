@@ -1,9 +1,9 @@
-say @C4;
-say @C#4;
-say @Bb3;
-say @C-1;
-say @G9;
-say &M3;
-say &d5;
-say &A4;
-say &P8;
+@C4; // expect: @C4
+@C#4; // expect: @C#4
+@Bb3; // expect: @Bb3
+@C-1; // expect: @C-1
+@G9; // expect: @G9
+&M3; // expect: &M3
+&d5; // expect: &d5
+&A4; // expect: &A4
+&P8; // expect: &P8

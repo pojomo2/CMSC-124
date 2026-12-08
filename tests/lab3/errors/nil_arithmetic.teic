@@ -1,0 +1,1 @@
+Nil + 1; // expect runtime error: Attempt to perform addition on null

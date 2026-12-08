@@ -1,6 +1,7 @@
-var x = 1;
+// the inner declaration does not destroy the outer binding, and the outer one returns after the block
+var x = "outer";
 {
-  var x = 2;
-  say x;
+  var x = "inner";
+  say x; // expect: inner
 }
-say x;
+say x; // expect: outer

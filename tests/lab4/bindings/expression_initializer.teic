@@ -1,0 +1,5 @@
+// an initializer can be any expression, including ones that read other variables
+var a = 2;
+var b = 3;
+var c = a * b + 1;
+say c; // expect: 7

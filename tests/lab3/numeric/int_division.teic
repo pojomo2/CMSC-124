@@ -1,0 +1,5 @@
+// int / int stays an int and truncates toward zero
+20 / 4; // expect: 5
+7 / 2; // expect: 3
+-7 / 2; // expect: -3
+100 / 10 / 5; // expect: 2
