@@ -101,13 +101,15 @@ class Parser
         return new Stmt.Expression(expr);
     }
 
-    private List<Stmt>  Block()
+    private List<Stmt> Block()
     {
         List<Stmt> statements = new List<Stmt>();
 
         while(!Check(TokenType.RIGHT_BRACE) && !IsAtEnd())
         {
-            statements.Add(Declaration());
+            Stmt? declaration = Declaration();
+            if (declaration != null)
+                statements.Add(declaration);
         }
 
         Consume(TokenType.RIGHT_BRACE, "Expect '}' after block.");

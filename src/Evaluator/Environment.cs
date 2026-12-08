@@ -22,11 +22,15 @@ public class Environment
 
     public object? Get(Token name)
     {
-        if (values.TryGetValue(name.Lexeme, out object? value)) {
+        if (values.TryGetValue(name.Lexeme, out object? value)) 
+        {
             return value;
         }
 
-        if (enclosing != null) return enclosing.Get(name);
+        if (enclosing != null) 
+        {
+            return enclosing.Get(name);
+        }
 
         throw new RuntimeError(name, $"Undefined variable '{name.Lexeme}'.");
     }

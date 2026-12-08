@@ -99,7 +99,7 @@ internal sealed class AstPrinter : Expr.IVisitor<string>
                 return Print(e.Expr);
 
             case Stmt.Print p:
-                return "(say " + Print(p.Expression) + ")";
+                return "(say " + Print(p.Expr) + ")";
 
             case Stmt.Var v:
                 return v.Initializer is null

@@ -5,12 +5,12 @@ public abstract class Expr
 {
 	public interface IVisitor<R>
 	{
-		R? VisitBinaryExpr(Binary expr);
-		R? VisitGroupingExpr(Grouping expr);
-		R? VisitLiteralExpr(Literal expr);
-		R? VisitUnaryExpr(Unary expr);
-		R? VisitVariableExpr(Variable expr);
-        R? VisitAssignExpr(Assign expr);
+		R VisitBinaryExpr(Binary expr);
+		R VisitGroupingExpr(Grouping expr);
+		R VisitLiteralExpr(Literal expr);
+		R VisitUnaryExpr(Unary expr);
+		R VisitVariableExpr(Variable expr);
+        R VisitAssignExpr(Assign expr);
 	}
 
     public sealed class Binary : Expr
@@ -49,9 +49,9 @@ public abstract class Expr
 
     public sealed class Literal : Expr
     {
-        public Object Value { get; }
+        public object? Value { get; }
 
-		public Literal(object value)
+		public Literal(object? value)
 		{
 			Value = value;
 		}

@@ -75,8 +75,7 @@ class Evaluator :
         stmt.Accept<object?>(this);
     }
 
-    private void ExecuteBlock(List<Stmt> statements,
-                              Environment blockEnvironment)
+    private void ExecuteBlock(List<Stmt> statements, Environment blockEnvironment)
     {
         Environment previous = environment;
 
@@ -110,7 +109,7 @@ class Evaluator :
     //Evaluates a print statement, then writes its formatted value to the console
     public object? VisitPrintStmt(Stmt.Print stmt)
     {
-        object? value = Evaluate(stmt.Expression);
+        object? value = Evaluate(stmt.Expr);
         Console.WriteLine(Stringify(value));
         return null;
     }

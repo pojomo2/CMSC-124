@@ -5,10 +5,10 @@ public abstract class Stmt
 {
 	public interface IVisitor<R>
 	{
-		R? VisitExpressionStmt(Expression expr);
-		R? VisitPrintStmt(Print expr);
-		R? VisitVarStmt(Var expr);
-		R? VisitBlockStmt(Block expr);
+		R VisitExpressionStmt(Expression expr);
+		R VisitPrintStmt(Print expr);
+		R VisitVarStmt(Var expr);
+		R VisitBlockStmt(Block expr);
 	}
 
     public sealed class Expression : Stmt
@@ -28,11 +28,11 @@ public abstract class Stmt
 
     public sealed class Print : Stmt
     {
-        public Expr Expression { get; }
+        public Expr Expr { get; }
 
-		public Print(Expr expression)
+		public Print(Expr expr)
 		{
-			Expression = expression;
+			Expr = expr;
 		}
     
         public override R Accept<R>(IVisitor<R> visitor)
