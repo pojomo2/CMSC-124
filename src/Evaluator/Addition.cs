@@ -7,6 +7,8 @@ handles every type combination that is relevant and errors if not found
 */
 
 
+using IUtils = IntervalUtils;
+
 internal static class Addition
 {
 	public static object Apply(Token op, object? left, object? right)

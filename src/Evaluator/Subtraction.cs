@@ -22,11 +22,10 @@ internal static class Subtraction
             (double a, double b) => (object)DoubleSub(op, a, b),
             (long a, double b)   => (object)DoubleSub(op, a, b),
             (double a, long b)   => (object)DoubleSub(op, a, b),
-			// FIX: pitch - pitch should produce an interval
-            (Pitch p, Interval i)    => PitchSub(op, p, i),
-            (Interval a, Interval b) => IntervalSub(op, a, b),
-            // FIX: duration - duration should succeed if the first ratio is larger
-            // (Pitch a, Pitch b) => throw new RuntimeError(op, "Cannot add two pitches."),
+			(Pitch a, Pitch b)	 	 => PitchPitch(op, a, b),
+            (Pitch p, Interval i)    => PitchInterval(op, p, i),
+            (Interval a, Interval b) => IntervalInterval(op, a, b),
+            // FIX: duration - duration should succeed if the first ratio is largerd
             _ => throw new RuntimeError(op, "Invalid combination of operands for subtraction.")
         };
     }
@@ -58,16 +57,45 @@ internal static class Subtraction
 	}
 
 
-	private static Pitch PitchSub(Token op, Pitch p, Interval i)
+	private static Pitch PitchInterval(Token op, Pitch p, Interval i)
 	{
-		var inverted = i.Invert();
-		return p.Shift(inverted.LetterSteps, inverted.TotalSemitones);
+		try
+		{
+			var inverted = i.Invert();
+			return p.Shift(inverted.LetterSteps, IntervalUtils.TotalSemitones(inverted));
+		}
+		catch
+		{
+			throw new RuntimeError(op, "Result out of range.");
+		}
 	}
 
 
-	private static Interval IntervalSub(Token op, Interval a, Interval b)
+	private static Interval IntervalInterval(Token op, Interval a, Interval b)
 	{
-		var inverted = b.Invert();
-		return a.Add(inverted);
+		try
+		{
+			var inverted = b.Invert();
+			return a.Add(inverted);
+		}
+		catch
+		{
+			throw new RuntimeError(op, "Result out of range.");
+		}
+	}
+
+	private static Interval PitchPitch(Token op, Pitch a, Pitch b)
+	{
+		try
+		{
+			int letterSteps = PitchUtils.LetterStepsFrom(a, b);
+			var semitones = a.MidiValue - b.MidiValue;
+			var info = IntervalUtils.DecomposeLetteredSemitones(letterSteps, semitones);
+			return Interval.Create(info.size, info.quality, info.octave, info.isInverted);
+		}
+		catch
+		{
+			throw new RuntimeError(op, "Result out of range.");
+		}
 	}
 }
