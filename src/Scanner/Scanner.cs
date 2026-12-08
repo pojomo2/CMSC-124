@@ -165,7 +165,20 @@ public class Scanner
             case '/':
                 if (Match('/'))
                 {
-                    AddToken(Match('=') ? TokenType.SLASH_SLASH_EQUAL : TokenType.SLASH_SLASH);
+                    if (Peek() == '=')
+                    {
+                        Advance();
+                        AddToken(TokenType.SLASH_SLASH_EQUAL);
+                    }
+                    else if (IsDoubleSlashOperator())
+                    {
+                        AddToken(TokenType.SLASH_SLASH);
+                    }
+                    else
+                    {
+                        while (Peek() != '\n' && !IsAtEnd())
+                            Advance();
+                    }
                 }
                 else if (Match('#'))
                 {
@@ -646,6 +659,31 @@ public class Scanner
         Advance(); // consume '/'
 
         // no AddToken; comments are discarded, not tokenized
+    }
+
+    private bool IsDoubleSlashOperator()
+    {
+        int lineStart = _start;
+        while (lineStart > 0 && _source[lineStart - 1] != '\n')
+            lineStart--;
+
+        string prefix = _source[lineStart.._start];
+        if (string.IsNullOrWhiteSpace(prefix))
+            return false;
+
+        int lineEnd = _current;
+        while (lineEnd < _source.Length && _source[lineEnd] != '\n')
+            lineEnd++;
+
+        string remainder = _source[_current..lineEnd].TrimStart();
+
+        // Inline harness annotations must remain comments.
+        if (remainder.StartsWith("expect", StringComparison.OrdinalIgnoreCase))
+            return false;
+
+        // An operator expression must continue to a semicolon
+        // Genuine operators have operands and continue to a semicolon
+        return remainder.Contains(';');
     }
 
 

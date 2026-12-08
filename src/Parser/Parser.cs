@@ -173,7 +173,7 @@ class Parser
             initializer = Expression();
         }
 
-        Consume(TokenType.SEMICOLON, "Expect ';' after the varaible declaration.");
+        Consume(TokenType.SEMICOLON, "Expect ';' after the variable declaration.");
         return new Stmt.Var(name, initializer);
     }
 
