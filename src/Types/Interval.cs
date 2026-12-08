@@ -91,7 +91,7 @@ internal sealed record Interval
 	// compute the raw number of semitones; used to compute enharmonic equivalence
 	public int SignedSize => IsInverted ? -Size : Size;
 
-	public int LetterSteps => (IsInverted ? -1 : 1) * ((Size - 1) + (7 * Octaves));
+	public int LetterSteps => (IsInverted ? -1 : 1) * (Size - 1 + (7 * Octaves));
 
 	public int TotalSemitones => IsInverted ? -(BasicSemitones + (12 * Octaves)) : (BasicSemitones + (12 * Octaves));
 	public int BasicSemitones => Quality switch
