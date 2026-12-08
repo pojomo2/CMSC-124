@@ -610,7 +610,7 @@ public class Scanner
 
         Advance(); // consume the closing double-quote
 
-        AddToken(TokenType.STRING, value);
+        AddToken(TokenType.STRING, value.ToString());
 
     }
 

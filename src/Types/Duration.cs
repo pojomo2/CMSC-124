@@ -42,7 +42,7 @@ internal sealed record Duration
 
 
 	// Duration arithmetic methods {r}
-	public static int SixtyFourthValue(Duration d)
+	public static int Value64(Duration d)
 	{
 		var quotient = 64 / d.Denominator;
 		return d.Numerator * quotient;
@@ -71,7 +71,7 @@ internal sealed record Duration
 
 	public Duration Subtract(Duration other)
 	{
-		if (SixtyFourthValue(this) < SixtyFourthValue(other))
+		if (Value64(this) < Value64(other))
 		{
 			var similars = Similarize(this, other);
 			var newDenom = similars.a.Denominator;

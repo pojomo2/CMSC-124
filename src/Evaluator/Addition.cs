@@ -17,17 +17,7 @@ internal static class Addition
 		{
 			throw new RuntimeError(op, "Attempt to perform addition on null");
 		}
-
-		if (left is System.Text.StringBuilder leftBuilder)
-		{
-			left = leftBuilder.ToString();
-		}
-
-		if (right is System.Text.StringBuilder rightBuilder)
-		{
-			right = rightBuilder.ToString();
-		}
-
+		
         return (left, right) switch
         {
             (long a, long b) => LongAddition(op, a, b),

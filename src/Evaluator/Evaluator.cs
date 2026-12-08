@@ -14,6 +14,8 @@ using the visitor pattern (the evaluator marks itself as a visitor)
 */
 
 
+using static Relation;
+
 
 class Evaluator : 
     Expr.IVisitor<object?>,
@@ -193,23 +195,30 @@ class Evaluator :
         {
             // (!) comparison operators
             case TokenType.GREATER:
-                CheckNumberOperands(expr.Operator, left, right);
-                return ToDouble(left) > ToDouble(right);
+                Relation[] g = [GREATER];
+                return g.Contains(Comparison.Compare(expr.Operator, left, right));
+            
             case TokenType.GREATER_EQUAL:
-                CheckNumberOperands(expr.Operator, left, right);
-                return ToDouble(left) >= ToDouble(right);
+                Relation[] ge = [GREATER, EQUAL, STRICT_EQUAL];
+                return ge.Contains(Comparison.Compare(expr.Operator, left, right));
+
             case TokenType.LESS:
-                CheckNumberOperands(expr.Operator, left, right);
-                return ToDouble(left) < ToDouble(right);
+                Relation[] l = [LESS];
+                return l.Contains(Comparison.Compare(expr.Operator, left, right));
+            
             case TokenType.LESS_EQUAL:
-                CheckNumberOperands(expr.Operator, left, right);
-                return ToDouble(left) <= ToDouble(right);
+                Relation[] le = [LESS, EQUAL, STRICT_EQUAL];
+                return le.Contains(Comparison.Compare(expr.Operator, left, right));
             
             // (!) equality operators
             case TokenType.EQUAL_EQUAL:
-                return IsEqual(left, right);
+                Relation[] e = [EQUAL, STRICT_EQUAL];
+                return e.Contains(Comparison.Equate(expr.Operator, left, right));
+            
             case TokenType.BANG_EQUAL:
-                return !IsEqual(left, right);
+                Relation[] ne = [NOT_EQUAL, LESS, GREATER];
+                return ne.Contains(Comparison.Equate(expr.Operator, left, right));
+            
             
             // (!) arithmetic operators
             case TokenType.MINUS:
@@ -219,8 +228,7 @@ class Evaluator :
             case TokenType.SLASH:
                 return Division.Apply(expr.Operator, left, right);
             case TokenType.STAR:
-                var p = Multiplication.Apply(expr.Operator, left, right);
-                return p;
+                return Multiplication.Apply(expr.Operator, left, right);
         }
 
         // null is unreachable if the parser is fully implemented
@@ -285,6 +293,7 @@ class Evaluator :
 
     private bool IsEqual(object? a, object? b)
     {
+        // FIX: strings arent covered by comparison!
         if (a is System.Text.StringBuilder builderA)
         a = builderA.ToString();
 
