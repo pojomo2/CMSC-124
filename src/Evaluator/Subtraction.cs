@@ -25,7 +25,7 @@ internal static class Subtraction
 			(Pitch a, Pitch b)	 	 => PitchPitch(op, a, b),
             (Pitch p, Interval i)    => PitchInterval(op, p, i),
             (Interval a, Interval b) => IntervalInterval(op, a, b),
-            // FIX: duration - duration should succeed if the first ratio is largerd
+            (Duration a, Duration b) => DurationDuration(op, a, b),
             _ => throw new RuntimeError(op, "Invalid combination of operands for subtraction.")
         };
     }

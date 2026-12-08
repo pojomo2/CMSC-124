@@ -63,7 +63,11 @@ internal sealed record Pitch
         return Create(letters[pc], accidentals[pc], midi / 12 - 1);
     }
 
-    // move by raw semitones and re-spell with sharps
+
+    // pitch arithmetic {i}
+    /*
+    Unspelled shift: move by raw semitones and re-spell with sharps
+    */
     public Pitch Transpose(int semitones) => FromMidi(checked(MidiValue + semitones));
 
     /* 
@@ -117,6 +121,7 @@ internal sealed record Pitch
         // Create() rejects results w double sharps/flats or leaving 0-127
         return Create(newLetter, accidental, newOctave);
     }
+
 
     public override string ToString()
     {
