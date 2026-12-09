@@ -2,10 +2,12 @@
 
 > **CMSC 124 -- Concepts of Programming Languages** · University of the
 > Philippines Visayas\
-> A high-level, readability-first scripting language designed around an
-> event-centric approach to programming. This repository contains a C#
-> tree-walking interpreter for the implemented portion of Ileto,
-> including its distinctive built-in musical literals.
+> A high-level, readability-first scripting language made for MIDI-oriented
+> music programming. This language aims to streamline digital music production
+> by allowing people to programmatically create elements of their music using
+> Ileto, and exporting it out to MIDI. This repository contains a C#
+> tree-walking interpreter for the implemented portion of Ileto, including
+> its built-in musical literals.
 
 ------------------------------------------------------------------------
 

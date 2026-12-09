@@ -1,8 +1,8 @@
 // ====>>> INPUT HERE <<<==== //
-var source = @C3;
-var addend1 = &m3;
-var addend2 = &M3;
-var addend3 = &m3;
+var source = @A3;
+var addend1 = &M3;
+var addend2 = &m3;
+var addend3 = &M3;
 // ========================== //
 
 source = addend1 + source;
