@@ -19,9 +19,6 @@ internal static class IntervalUtils
 		(6, 'M'), (7, 'm'), (7, 'M'), (8, 'P')
 	];
 
-	const string PerfectableProgression = "dPA";
-	const string MajorableProgression = "dmMA";
-
 	private static readonly int[] PerfectSemitones = { NA, 0, NA, NA, 5, 7, NA, NA, 12 };
 	private static readonly int[] MinorSemitones = { NA, NA, 1, 3, NA, NA, 8, 10, NA }; 
     private static readonly int[] MajorSemitones = { NA, NA, 2, 4, NA, NA, 9, 11, NA };
@@ -126,44 +123,21 @@ internal static class IntervalUtils
 	/// <returns></returns>
 	public static IntervalInfo DecomposeLetteredSemitones(int letterSteps, int semitones)
 	{
-		var octaves = Abs(letterSteps) / 7;
-		var size = Abs(letterSteps) % 7;
-		var res = new IntervalInfo(size, '0', octaves, false);
+		var stepMagnitude = Abs(letterSteps);
+		var octaves = stepMagnitude / 7;
+		var size = (stepMagnitude % 7) + 1;
+		var isInverted = semitones < 0 || (semitones == 0 && letterSteps < 0);
+		var basicSemitones = Abs(semitones) - (12 * octaves);
 
-		int progIndex;
-		int maxIndex;
-		string progression;
-
-		if (IsSizePerfectable(size))
+		foreach (var quality in new[] { 'd', 'm', 'M', 'P', 'A' })
 		{
-			progIndex = 1;
-			maxIndex = 2;
-			progression = PerfectableProgression;
-			res.quality = 'P';
-		}
-		else
-		{
-			progIndex = 2;
-			maxIndex = 3;
-			progression = MajorableProgression;
-			res.quality = 'M';
+			if (BasicSemitones(quality, size) == basicSemitones)
+				return new IntervalInfo(size, quality, octaves, isInverted);
 		}
 
-		// continuously adjust quality up or down until the semitones match 
-		// the target semitones, the size being the last resort
-		while (TotalSemitones(res) > semitones)
-		{
-			if (progIndex > 0) { progIndex--; } 
-			else { size--; progIndex = maxIndex; }
-			res.quality = progression[progIndex];
-		}
-		while (TotalSemitones(res) < semitones)
-		{
-			if (progIndex < maxIndex) { progIndex++; }
-			else { size++; progIndex = 0; }
-			res.quality = progression[progIndex];
-		}
-
-		return res;
+		var absoluteSemitones = Abs(semitones);
+		var fallbackOctaves = absoluteSemitones / 12;
+		var (fallbackSize, fallbackQuality) = MainlineIntervals[absoluteSemitones % 12];
+		return new IntervalInfo(fallbackSize, fallbackQuality, fallbackOctaves, isInverted);
 	}
 }

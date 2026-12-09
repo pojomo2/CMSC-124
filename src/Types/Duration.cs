@@ -54,8 +54,8 @@ internal sealed record Duration
 		(Duration bigD, Duration smallD) = (a.Denominator > b.Denominator) ? (a, b) : (b, a);
 
 		int newDenominator = bigD.Denominator; // keep the smaller denominator for simplicity;
-		int newNumerator = smallD.Numerator + (bigD.Numerator * (bigD.Denominator / smallD.Denominator));
-		var newSmall = Duration.Create(newNumerator, newDenominator);
+		int newNumerator = smallD.Numerator * (bigD.Denominator / smallD.Denominator);
+		var newSmall = Create(newNumerator, newDenominator);
 
 		return (bigD, newSmall);
 	}
@@ -64,14 +64,14 @@ internal sealed record Duration
 	{		
 		var similars = Similarize(this, other);
 		var newDenom = similars.a.Denominator;
-		var newNumer = similars.a.Numerator + similars.b.Numerator;
+		var newNumer = Math.Abs(similars.a.Numerator + similars.b.Numerator);
 
 		return Create(newNumer, newDenom);
 	}
 
 	public Duration Subtract(Duration other)
 	{
-		if (Value64(this) < Value64(other))
+		if (Value64(this) > Value64(other))
 		{
 			var similars = Similarize(this, other);
 			var newDenom = similars.a.Denominator;
