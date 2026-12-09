@@ -13,6 +13,8 @@ so these methods can be used outside the Evaluator
 */
 
 
+using static PitchUtils;
+
 internal sealed record Pitch
 {
     public char Letter { get; }       // 'A'..'G'
@@ -21,9 +23,6 @@ internal sealed record Pitch
 
     private const int MinMidi = 0;
     private const int MaxMidi = 127;
-
-    private static readonly string LetterOrder = "CDEFGAB";
-    private static readonly int[] LetterSemitone = [ 0, 2, 4, 5, 7, 9, 11 ]; // indexed by LetterOrder
 
     // private constructor; every Pitch that exists has passed through factory validation
     private Pitch(char letter, int accidental, int octave)
@@ -35,11 +34,12 @@ internal sealed record Pitch
 
     // MidiValue is derived from spelling and is not the source of truth
     public int MidiValue => NaturalMidi(Letter, Octave) + Accidental;
+    
 
 	// factory method that also validates the input
     public static Pitch Create(char letter, int accidental, int octave)
     {
-        if (LetterOrder.IndexOf(letter) < 0)
+        if (LetterIndex(letter) < 0)
             throw new ArgumentOutOfRangeException(nameof(letter), "Letter must be A-G.");
         if (accidental < -1 || accidental > 1)
             throw new ArgumentOutOfRangeException(nameof(accidental), "Accidental must be -1, 0, or 1.");
@@ -63,7 +63,11 @@ internal sealed record Pitch
         return Create(letters[pc], accidentals[pc], midi / 12 - 1);
     }
 
-    // move by raw semitones and re-spell with sharps
+
+    // pitch arithmetic {i}
+    /*
+    Unspelled shift: move by raw semitones and re-spell with sharps
+    */
     public Pitch Transpose(int semitones) => FromMidi(checked(MidiValue + semitones));
 
     /* 
@@ -78,12 +82,12 @@ internal sealed record Pitch
 
 		// shiftedPos is the full position of the pitch in terms of
 		// letters, NOT in terms of pure semitones!
-        int shiftedPos = (Octave * 7) + LetterOrder.IndexOf(Letter) + letterSteps;
+        int shiftedPos = (Octave * 7) + LetterIndex(Letter) + letterSteps;
         int newOctave = FloorDiv(shiftedPos, 7);
 
 		// if we actually want to get the index of the letter, though
 		// we'll have to cut out the octaves
-        char newLetter = LetterOrder[shiftedPos - (newOctave * 7)];
+        char newLetter = IndexToLetter(shiftedPos - (newOctave * 7));
 
         int targetMidi = MidiValue + semitones;
         int accidental = targetMidi - NaturalMidi(newLetter, newOctave);
@@ -112,24 +116,18 @@ internal sealed record Pitch
 
 		// recalculate the letter & newOctave if anything changed...
 		newOctave = FloorDiv(shiftedPos, 7);
-		newLetter = LetterOrder[shiftedPos - newOctave * 7];
+		newLetter = IndexToLetter(shiftedPos - newOctave * 7);
 
         // Create() rejects results w double sharps/flats or leaving 0-127
         return Create(newLetter, accidental, newOctave);
     }
 
-    // same sounding pitch, regardless of spelling
-    public bool IsEnharmonicTo(Pitch other) => MidiValue == other.MidiValue;
 
     public override string ToString()
     {
         string acc = Accidental switch { 1 => "#", -1 => "b", _ => "" };
         return $"@{Letter}{acc}{Octave}";   // prints the spelling as written
     }
-
-	// calculate the MIDI value of the natural pitch (no accidental) from its letter and octave
-    private static int NaturalMidi(char letter, int octave) =>
-        (octave + 1) * 12 + LetterSemitone[LetterOrder.IndexOf(letter)];
 
     private static int FloorDiv(int a, int b) =>
         a / b - ((a % b != 0 && (a < 0) != (b < 0)) ? 1 : 0);

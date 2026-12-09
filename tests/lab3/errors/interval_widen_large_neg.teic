@@ -1,0 +1,2 @@
+// widen only takes integers from -(MaxSize * 2) to (MaxSize * 2)
+&m2 - 500; // expect runtime error: Result out of range.

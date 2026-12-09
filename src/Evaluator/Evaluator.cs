@@ -14,6 +14,8 @@ using the visitor pattern (the evaluator marks itself as a visitor)
 */
 
 
+using static Relation;
+
 
 class Evaluator : 
     Expr.IVisitor<object?>,
@@ -75,8 +77,7 @@ class Evaluator :
         stmt.Accept<object?>(this);
     }
 
-    private void ExecuteBlock(List<Stmt> statements,
-                              Environment blockEnvironment)
+    private void ExecuteBlock(List<Stmt> statements, Environment blockEnvironment)
     {
         Environment previous = environment;
 
@@ -110,7 +111,7 @@ class Evaluator :
     //Evaluates a print statement, then writes its formatted value to the console
     public object? VisitPrintStmt(Stmt.Print stmt)
     {
-        object? value = Evaluate(stmt.Expression);
+        object? value = Evaluate(stmt.Expr);
         Console.WriteLine(Stringify(value));
         return null;
     }
@@ -172,20 +173,7 @@ class Evaluator :
             case TokenType.NOT:
                 return !IsTruthy(right);
             case TokenType.MINUS:
-                CheckNumberOperand(expr.Operator, right);
-
-                return right switch
-            
-                {
-                    int number => (object)(-number),
-                    long number => (object)(-number),
-                    float number => (object)(-number),
-                    double number => (object)(-number),
-                    _ => throw new RuntimeError(
-                        expr.Operator,
-                        "Operand must be a number."
-                    )
-                };
+                return Negation.Apply(expr.Operator, right);
         }
 
         // null is unreachable if the parser is fully implemented
@@ -207,23 +195,30 @@ class Evaluator :
         {
             // (!) comparison operators
             case TokenType.GREATER:
-                CheckNumberOperands(expr.Operator, left, right);
-                return ToDouble(left) > ToDouble(right);
+                Relation[] g = [GREATER];
+                return g.Contains(Comparison.Compare(expr.Operator, left, right));
+            
             case TokenType.GREATER_EQUAL:
-                CheckNumberOperands(expr.Operator, left, right);
-                return ToDouble(left) >= ToDouble(right);
+                Relation[] ge = [GREATER, EQUAL, STRICT_EQUAL];
+                return ge.Contains(Comparison.Compare(expr.Operator, left, right));
+
             case TokenType.LESS:
-                CheckNumberOperands(expr.Operator, left, right);
-                return ToDouble(left) < ToDouble(right);
+                Relation[] l = [LESS];
+                return l.Contains(Comparison.Compare(expr.Operator, left, right));
+            
             case TokenType.LESS_EQUAL:
-                CheckNumberOperands(expr.Operator, left, right);
-                return ToDouble(left) <= ToDouble(right);
+                Relation[] le = [LESS, EQUAL, STRICT_EQUAL];
+                return le.Contains(Comparison.Compare(expr.Operator, left, right));
             
             // (!) equality operators
             case TokenType.EQUAL_EQUAL:
-                return IsEqual(left, right);
+                Relation[] e = [EQUAL, STRICT_EQUAL];
+                return e.Contains(Comparison.Equate(expr.Operator, left, right));
+            
             case TokenType.BANG_EQUAL:
-                return !IsEqual(left, right);
+                Relation[] ne = [NOT_EQUAL, LESS, GREATER];
+                return ne.Contains(Comparison.Equate(expr.Operator, left, right));
+            
             
             // (!) arithmetic operators
             case TokenType.MINUS:
@@ -233,8 +228,7 @@ class Evaluator :
             case TokenType.SLASH:
                 return Division.Apply(expr.Operator, left, right);
             case TokenType.STAR:
-                var p = Multiplication.Apply(expr.Operator, left, right);
-                return p;
+                return Multiplication.Apply(expr.Operator, left, right);
         }
 
         // null is unreachable if the parser is fully implemented
@@ -299,6 +293,7 @@ class Evaluator :
 
     private bool IsEqual(object? a, object? b)
     {
+        // FIX: strings arent covered by comparison!
         if (a is System.Text.StringBuilder builderA)
         a = builderA.ToString();
 

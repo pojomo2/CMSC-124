@@ -1,0 +1,28 @@
+&P4 + 1; // expect: &P5
+&m3 + 2; // expect: &P5
+&M7 + (-4); // expect: &M3
+&P8 - 4;	// expect: &P4
+
+// widenings that cross the octave boundary
+&M7 + 3; // expect: &M10
+&P11 - 4; // expect: &M7
+
+// widenings that widen by more than an octave
+&m2 + 20; // expect: &P22
+&P11 - 8; // expect: &M3
+
+// changing between perfectable and majorable interval sizes
+&M3 + 1; // expect: &P4
+&P5 + 1; // expect: &M6
+&d5 + 1; // expect: &m6
+&A4 + 1; // expect: &A5
+
+// octave representation boundaries and multi-octave steps
+&P8 + 1; // expect: &M9
+&P15 + (-7); // expect: &P8
+&m3 + 7; // expect: &m10
+
+// inverted intervals keep their direction when widened
+(&P1 - &P4) + 1; // expect: &-P5
+(&P1 - &M2) + (-1); // expect: &-P1
+(&P1 - &P4) + 0; // expect: &-P4

@@ -1,0 +1,14 @@
+// pitch subtraction preserves the direction and spelling of the interval
+@G4 - @C4; // expect: &P5
+@C4 - @G4; // expect: &-P5
+@E4 - @C4; // expect: &M3
+@C4 - @E4; // expect: &-M3
+
+// same-letter and octave-spanning differences
+@C#4 - @C4; // expect: &A1
+@C4 - @C#4; // expect: &-A1
+@C4 - @C4; // expect: &P1
+@C5 - @C4; // expect: &P8
+@C4 - @C5; // expect: &-P8
+@Db4 - @C#4; // expect: &d2
+@C#4 - @Db4; // expect: &-d2

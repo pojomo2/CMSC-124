@@ -13,6 +13,8 @@ so these methods can be used outside the Evaluator
 */
 
 
+using static IntervalUtils;
+
 internal sealed record Interval
 {
     /*
@@ -65,46 +67,18 @@ internal sealed record Interval
 
     private const int MinSize = 1; // represents a unison
     private const int MaxSize = 8; // represents an octave distance
-	private const int NA = -67; // marker for readability, that marks invalid size-quality combos
+	private const int MinOctave = 0;
+	private const int MaxOctave = 10;
 
 	private static readonly char[] _validPrefixes = ['d', 'm', 'M', 'A', 'P'];
-	
-	/* 
-	this is the list of the most common/the 'conventional' names
-	for each semitone value (+1 semitones to +12 semitones), used
-	for functions that need to convert semitones -> intervals
-	*/
-	private static readonly (int s, char q)[] _mainlineIntervals = 
-	[
-		(2, 'm'), (2, 'M'), (3, 'm'), (3, 'M'), 
-		(4, 'P'), (5, 'd'), (5, 'P'), (6, 'm'), 
-		(6, 'M'), (7, 'm'), (7, 'M'), (8, 'P')
-	];
-
-	private static readonly int[] PerfectSemitones = { NA, 0, NA, NA, 5, 7, NA, NA, 12 };
-	private static readonly int[] MinorSemitones = { NA, NA, 1, 3, NA, NA, 8, 10, NA }; 
-    private static readonly int[] MajorSemitones = { NA, NA, 2, 4, NA, NA, 9, 11, NA }; 
-
-	public static bool IsSizePerfectable(int n) { return PerfectSemitones[n] != NA; }
-	public static bool IsSizeMajorable(int n) { return MajorSemitones[n] != NA; }
 
 	// compute the raw number of semitones; used to compute enharmonic equivalence
 	public int SignedSize => IsInverted ? -Size : Size;
+	public int LetterSteps => (IsInverted ? -1 : 1) * (Size - 1 + (7 * Octaves));
+	
+	public int TotalSemitones => TotalSemitones(this);
+	public int BasicSemitones => BasicSemitones(Quality, Size);
 
-	public int LetterSteps => (IsInverted ? -1 : 1) * ((Size - 1) + (7 * Octaves));
-
-	public int TotalSemitones => IsInverted ? -(BasicSemitones + (12 * Octaves)) : (BasicSemitones + (12 * Octaves));
-	public int BasicSemitones => Quality switch
-	{
-		'd' => IsSizeMajorable(Size) ? MinorSemitones[Size] - 1 : PerfectSemitones[Size] - 1,
-		'm' => MinorSemitones[Size],
-		'M' => MajorSemitones[Size],
-		'P' => PerfectSemitones[Size],
-		'A' => IsSizeMajorable(Size) ? MajorSemitones[Size] + 1 : PerfectSemitones[Size] + 1,
- 		_ => NA
-	};
-
-	public bool IsEnharmonicTo(Interval other) => TotalSemitones == other.TotalSemitones;
 
 	// Interval initialization {o}
     // private constructor; every Interval that exists has passed through factory validation
@@ -123,9 +97,11 @@ internal sealed record Interval
 			throw new ArgumentOutOfRangeException(nameof(size), "Size must be within the valid range.");
 		if (_validPrefixes.Contains(quality) == false)
 			throw new ArgumentOutOfRangeException(nameof(quality), "Quality must be 'd', 'm', 'P', 'M', 'A'.");
-		if (octaves < 0 || octaves > 10)
+		if (octaves < MinOctave || octaves > MaxOctave)
 			throw new ArgumentOutOfRangeException(nameof(octaves), "Octaves must be within the valid range.");
-		
+		if (TotalSemitones((size, quality, octaves, isInverted)) > 128)
+			throw new ArgumentOutOfRangeException(nameof(octaves), "Interval larger than MIDI range.");
+
 		return new Interval(size, quality, octaves, isInverted);
 	}
 
@@ -141,14 +117,27 @@ internal sealed record Interval
 	- Perfectable -> majorable: dim maps to minor, perfect to major, aug to aug
 	- Majorable -> perfectable: dim maps to dim, min/maj to perfect, aug to aug
 	*/
-	public Interval Widen(int amount)
+	public Interval Widen(long n)
 	{
-		var newOctaves = Octaves + (amount / 8);
-		var newSize = Size + (amount % 8);
+		// handle ultra-big widenings on the positive and negative direction
+		if (n > (77 * 2)) throw new ArgumentOutOfRangeException();
+		else if (n < -(77 * 2)) throw new ArgumentOutOfRangeException();
+		
+		var amount = (int)n;
+
+		var newOctaves = Octaves + (amount / 7);
+		var newSize = Size + (amount % 7);
+
+		while (newSize > 8 || newSize < 1)
+		{
+			if (newSize > 8) { newSize -= 7; newOctaves++; }
+			if (newSize < 1) { newSize += 7; newOctaves--; }
+		}
+		
 		var newQuality = Quality;
 
 		// adjust the new quality, if there is a mismatch between the new sizes
-		if (IsSizeMajorable(newSize) != IsSizeMajorable(newSize)) 
+		if (IsSizeMajorable(Size) != IsSizeMajorable(newSize)) 
 		{
 			newQuality = Quality switch
 			{
@@ -172,14 +161,14 @@ internal sealed record Interval
 	*/
 	public Interval Add(Interval i)
 	{
-		var sum = TotalSemitones + i.TotalSemitones;
+		var sum = TotalSemitones(this) + TotalSemitones(i);
 		var negativeSum = sum < 0;
 		var abs = Math.Abs(sum);
 
 		if (abs == 0) return Interval.Create(1, 'P', 0, false);   // unison
 
-		var octaves = (abs - 1) / 12;
-		var (size, quality) = _mainlineIntervals[(abs - 1) % 12];
+		var octaves = abs / 12;
+		var (size, quality) = MainlineIntervals[abs % 12];
 
 		// the scanner writes a perfect octave as unison + 1 octave (&P8); match it
 		if (size == 8) { size = 1; octaves += 1; }
