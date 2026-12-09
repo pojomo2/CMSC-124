@@ -9,12 +9,12 @@ internal static class IntervalUtils
 	
 	/* 
 	this is the list of the most common/the 'conventional' names
-	for each semitone value (+1 semitones to +12 semitones), used
+	for each semitone value (+0 semitones to +12 semitones), used
 	for functions that need to convert semitones -> intervals
 	*/
 	public static readonly (int s, char q)[] MainlineIntervals = 
 	[
-		(2, 'm'), (2, 'M'), (3, 'm'), (3, 'M'), 
+		(1, 'P'), (2, 'm'), (2, 'M'), (3, 'm'), (3, 'M'), 
 		(4, 'P'), (5, 'd'), (5, 'P'), (6, 'm'), 
 		(6, 'M'), (7, 'm'), (7, 'M'), (8, 'P')
 	];

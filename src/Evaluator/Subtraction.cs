@@ -25,6 +25,8 @@ internal static class Subtraction
 			(Pitch a, Pitch b)	 	 => PitchPitch(op, a, b),
             (Pitch p, Interval i)    => PitchInterval(op, p, i),
             (Interval a, Interval b) => IntervalInterval(op, a, b),
+			(Interval a, long b)		 => IntervalInt(op, a, b),
+			(long a, Interval b)		 => IntervalInt(op, b, a),
             (Duration a, Duration b) => DurationDuration(op, a, b),
             _ => throw new RuntimeError(op, "Invalid combination of operands for subtraction.")
         };
@@ -77,6 +79,18 @@ internal static class Subtraction
 		{
 			var inverted = b.Invert();
 			return a.Add(inverted);
+		}
+		catch
+		{
+			throw new RuntimeError(op, "Result out of range.");
+		}
+	}
+
+	private static Interval IntervalInt(Token op, Interval a, long b)
+	{
+		try
+		{
+			return a.Widen((int)(-b));
 		}
 		catch
 		{

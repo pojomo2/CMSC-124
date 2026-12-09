@@ -67,6 +67,8 @@ internal sealed record Interval
 
     private const int MinSize = 1; // represents a unison
     private const int MaxSize = 8; // represents an octave distance
+	private const int MinOctave = 0;
+	private const int MaxOctave = 10;
 
 	private static readonly char[] _validPrefixes = ['d', 'm', 'M', 'A', 'P'];
 
@@ -95,9 +97,11 @@ internal sealed record Interval
 			throw new ArgumentOutOfRangeException(nameof(size), "Size must be within the valid range.");
 		if (_validPrefixes.Contains(quality) == false)
 			throw new ArgumentOutOfRangeException(nameof(quality), "Quality must be 'd', 'm', 'P', 'M', 'A'.");
-		if (octaves < 0 || octaves > 10)
+		if (octaves < MinOctave || octaves > MaxOctave)
 			throw new ArgumentOutOfRangeException(nameof(octaves), "Octaves must be within the valid range.");
-		
+		if (TotalSemitones((size, quality, octaves, isInverted)) > 128)
+			throw new ArgumentOutOfRangeException(nameof(octaves), "Interval larger than MIDI range.");
+
 		return new Interval(size, quality, octaves, isInverted);
 	}
 
@@ -115,12 +119,19 @@ internal sealed record Interval
 	*/
 	public Interval Widen(int amount)
 	{
-		var newOctaves = Octaves + (amount / 8);
-		var newSize = Size + (amount % 8);
+		var newOctaves = Octaves + (amount / 7);
+		var newSize = Size + (amount % 7);
+
+		while (newSize > 8 || newSize < 1)
+		{
+			if (newSize > 8) { newSize -= 7; newOctaves++; }
+			if (newSize < 1) { newSize += 7; newOctaves--; }
+		}
+		
 		var newQuality = Quality;
 
 		// adjust the new quality, if there is a mismatch between the new sizes
-		if (IsSizeMajorable(newSize) != IsSizeMajorable(newSize)) 
+		if (IsSizeMajorable(Size) != IsSizeMajorable(newSize)) 
 		{
 			newQuality = Quality switch
 			{
@@ -150,8 +161,8 @@ internal sealed record Interval
 
 		if (abs == 0) return Interval.Create(1, 'P', 0, false);   // unison
 
-		var octaves = (abs - 1) / 12;
-		var (size, quality) = MainlineIntervals[(abs - 1) % 12];
+		var octaves = abs / 12;
+		var (size, quality) = MainlineIntervals[abs % 12];
 
 		// the scanner writes a perfect octave as unison + 1 octave (&P8); match it
 		if (size == 8) { size = 1; octaves += 1; }
