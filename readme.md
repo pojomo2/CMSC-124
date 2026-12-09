@@ -1,317 +1,1001 @@
+# The Ileto Project
 
+> **CMSC 124 -- Concepts of Programming Languages** · University of the
+> Philippines Visayas\
+> A high-level, readability-first scripting language designed around an
+> event-centric approach to programming. This repository contains a C#
+> tree-walking interpreter for the implemented portion of Ileto,
+> including its distinctive built-in musical literals.
 
-# THE ILETO PROJECT
-# ___
-## Creators
-  - Drew T. Cudiamat 		(pojomo2)
-  - Jared Ramyll D. Chua 	(ultramarine23)
+------------------------------------------------------------------------
 
+## Project Information
 
-## Overview 
-  The Ileto language is a high-level, event-driven language with a readability-
-  first design philosophy. It is designed for a different take on traditional
-  OOP, with a more intuitive event-centric design that removes the boilerplate
-  associated with events in other languages.
+  -----------------------------------------------------------------------
+  Property                            Description
+  ----------------------------------- -----------------------------------
+  **Language**                        Ileto
 
+  **Host language**                   C# / .NET 10
 
-## Host language and build
-  - Host language: C#
-  - Version metadata: dotnet 10.0.400
-  - Build: `./build.sh`
+  **SDK configuration**               `global.json` requests SDK
+                                      `10.0.100` with `latestFeature`
+                                      roll-forward
 
+  **Source extension**                `.teic`
 
-## Running it
-| Command 					| What it does										|
-|---------------------------|---------------------------------------------------|
-| `./run <file>` 			| [Executes a program. Available from Lab 4.] 		|
-| `./run --tokenize <file>` | [Prints the token stream.] 						|
-| `./run --parse <file>` 	| [Prints the parsed tree.] 						|
-| `./run --eval <file>` 	| [Evaluates each expression and prints its value.] |
-| `./run` 					| [Starts the REPL.]								|
+  **Design direction**                High-level, readability-first,
+                                      event-centric; explores an
+                                      alternative to conventional
+                                      event-handling boilerplate
 
-Exit codes: 
-  0		: [when]
-  65	: [when]
-  70	: [when]
+  **Implemented scope**               Labs 0--4: scanning, parsing,
+                                      evaluation, values, statements,
+                                      variables, assignment, and lexical
+                                      scope
 
+  **Not yet implemented**             Lab 5: control flow and functions;
+                                      event execution and related runtime
+                                      behavior
+  -----------------------------------------------------------------------
 
-## File extension
-  Ileto files are declared with the `.teic` file extension.
+### Creators
 
+-   Drew T. Cudiamat (`pojomo2`)
+-   Jared Ramyll D. Chua (`ultramarine23`)
 
-___
-# Lexical Information
+**Repository:**
+[github.com/pojomo2/CMSC-124](https://github.com/pojomo2/CMSC-124)
+
+## Table of Contents
+
+1.  [Overview and Design Direction](#overview-and-design-direction)
+2.  [Building and Running](#building-and-running)
+3.  [Lexical Information](#lexical-information)
+4.  [Grammar and Parse Output](#grammar-and-parse-output)
+5.  [Semantics](#semantics)
+6.  [Control Flow, Functions, and Events: Implementation
+    Status](#control-flow-functions-and-events-implementation-status)
+7.  [Native Functions](#native-functions)
+8.  [Errors and Diagnostics](#errors-and-diagnostics)
+9.  [Testing Conventions](#testing-conventions)
+10. [Sample Code](#sample-code)
+11. [Project Structure](#project-structure)
+12. [Known Limitations](#known-limitations)
+13. [Changelog](#changelog)
+
+------------------------------------------------------------------------
+
+## Overview and Design Direction
+
+Ileto is conceived as a high-level language with a **readability-first
+design philosophy** and an event-centric approach to programming. Its
+broader design explores a different way of expressing events and
+reactions, aiming to reduce the boilerplate commonly associated with
+event handling in other languages.
+
+A distinctive part of the language is its support for **musical values
+as first-class literals**. In the implemented interpreter, pitches,
+intervals, and durations can be written directly in source code and used
+in supported expressions:
+
+``` ileto
+annotate Transpose a pitch up a major third
+var tonic = @C4;
+say tonic + &M3;        # @E4
+
+{
+    var tonic = @D4;    annotate This declaration shadows the outer tonic
+    say tonic + &P5;    # @A4
+}
+
+say tonic;              # @C4
+```
+
+The interpreter is organized as a pipeline. Each stage has its own entry
+point so it can be exercised independently:
+
+``` text
+source ──► Scanner ──► tokens ──► Parser ──► AST ──► Evaluator ──► output
+            Lab 1                 Lab 2             Labs 3 and 4
+```
+
+The design description above expresses the language's broader direction.
+The implementation status described throughout this document is
+deliberately limited to the features currently supported by the
+interpreter.
+
+## Building and Running
+
+### Prerequisites
+
+-   .NET 10 SDK (see `global.json`)
+-   Bash, or Git Bash on Windows
+-   Python 3, for the test harness
+
+Build the project:
+
+``` bash
+./build.sh
+```
+
+The build script publishes the application in Release configuration to
+`build/`.
+
+### Commands
+
+  ---------------------------------------------------------------------------
+  Command                     Description             Availability
+  --------------------------- ----------------------- -----------------------
+  `./run <file>`              Executes a source file. Lab 4
+                              Only `say` statements   
+                              produce output.         
+
+  `./run --tokenize <file>`   Prints the token        Lab 1
+                              stream.                 
+
+  `./run --parse <file>`      Prints one parse tree   Lab 2
+                              per top-level           
+                              statement.              
+
+  `./run --eval <file>`       Evaluates the file and  Lab 3
+                              echoes the value of     
+                              each top-level          
+                              expression statement.   
+
+  `./run`                     Starts the REPL.        Labs 1--4
+  ---------------------------------------------------------------------------
+
+Any unsupported argument combination prints a usage message to `stderr`
+and exits with code `64`.
+
+### Exit Codes
+
+  -----------------------------------------------------------------------
+                                      Code Meaning
+  ---------------------------------------- ------------------------------
+                                       `0` The program was accepted and
+                                           ran successfully.
+
+                                      `64` Invalid command-line usage.
+
+                                      `65` The source was rejected before
+                                           execution due to a lexical or
+                                           syntax error.
+
+                                      `70` Execution began but
+                                           encountered a runtime error.
+  -----------------------------------------------------------------------
+
+Program output is written to `stdout`; diagnostics are written to
+`stderr`.
+
+### REPL
+
+Running `./run` without arguments starts an interactive prompt (`>`).
+The REPL shares one evaluator across input lines, so variables persist
+between submissions.
+
+A bare expression statement echoes its value:
+
+``` ileto
+> 2 + 3;
+5
+```
+
+Statements must still end with `;`. When an error occurs, the REPL
+prints the diagnostic and returns to the prompt; the session remains
+active.
+
+------------------------------------------------------------------------
+
+## Lexical Information
 
 ### Keywords
-*Special Values*
-| keyword                                   | what it does                                                          |
-|-------------------------------------------|-----------------------------------------------------------------------|
-| `Yea`                                       | Boolean true value.                                                   |
-| `Nay`                                       | Boolean false value.                                                  |
-| `Nil`                                       | Represents the absence of a value.                          |
 
+The scanner recognizes the following reserved words. Recognition by the
+scanner does not necessarily mean that a keyword has parser or evaluator
+support; implementation status is noted in the relevant sections.
 
-*Variables, Functions and Classes*
-| keyword                                   | what it does                                                        |
-|-------------------------------------------|---------------------------------------------------------------------|
-| `var [name]`                                | Define a variable.                                                  |
-| `const [name]`                              | Define a variable with a constant value.                            |
-| `func [name] {}`                            | Declare a function block.                                           |
-| `requite [value]`                           | Immediately ends the current function and makes it return [value].  |
+  -----------------------------------------------------------------------
+  Category                Keywords                Meaning / status
+  ----------------------- ----------------------- -----------------------
+  Special values          `Yea`, `Nay`, `Nil`     Boolean true, boolean
+                                                  false, and absence of a
+                                                  value
 
-*Logic and Membership*
-| keyword                                   | what it does                                                              |
-|-------------------------------------------|---------------------------------------------------------------------------|
-| `[value] in [collection]`                   | Returns Yea if [value] is a member of [collection]. Nay otherwise.        |
-| `[value] is [type]`                         | Returns Yea if value is of a certain primitive type. Nay otherwise.       |
-| `[exp] or [exp]`                            | Returns Yea if either expression is true. Nay otherwise.                  |
-| `[exp] and [exp]`                           | Returns Yea if both expressions are true. Nay otherwise.                  |
-| `not [exp]`                                 | Returns Yea if the expression is false. Nay if the expression is true.    |
+  Declarations            `var`, `const`, `func`, Variable declaration;
+                          `requite`               the remaining keywords
+                                                  are not implemented
+                                                  beyond scanning
 
+  Logic and membership    `and`, `or`, `not`,     Logical and
+                          `in`, `is`              membership/type
+                                                  operators; only `not`
+                                                  is parsed and evaluated
 
-*Control Flow and Loops*
+  Control flow            `provided`, `yet`,      Conditional and loop
+                          `otherwise`, `whilst`,  constructs; scanned
+                          `for`, `amongst`,       only
+                          `desist`, `proceed`     
 
-| keyword                                   | what it does                                                           |
-|-------------------------------------------|------------------------------------------------------------------------|
-| `whilst ([condition]) {}`                   | Declare the start of a while loop, with bounds defined by braces.      |
-| `for ([name]; [condition]; [increment]) {}` | Declare the start of a for loop, with bounds defined by braces.        |
-| `amongst ([name] in [iterable]) {}`         | Declare the start of a foreach loop, with bounds defined by braces.    |
-| `desist`                                    | End the current loop.                                                  |
-| `proceed`                                   | Automatically skip the current iteration of the current loop,          |
-| `not [exp]`                                 | Returns Yea if the expression is false. Nay if the expression is true. |
-| `provided ([condition]) {}`                 | Declare the start of an if block, with bounds defined by braces.       |
-| `yet provided ([condition]) {}`             | Declare the start of an else if block, with bounds defined by braces.  |
-| `otherwise {}`                              | Declare the start of an else block, with bounds defined by braces.     |
+  Events                  `proclamation`,         Event declaration,
+                          `proclaim`, `upon`,     publication, and
+                          `observe`               listener-related
+                                                  constructs; scanned
+                                                  only
 
-*Event-Related*
+  Output                  `say`                   Prints a value
+  -----------------------------------------------------------------------
 
-| keyword             | what it does                                                |
-|---------------------|-------------------------------------------------------------|
-| `proclamation [name]` | Define an event.                                            |
-| `proclaim [name]`     | Publish an event.                                           |
-| `upon [name] {}`      | Define a listening anonymous function to an event.          |
-| `observe ([name]) {}` | Define a listening anonymous function to a variable change. |
-*
+Identifiers are case-sensitive. They begin with a letter or underscore
+and may continue with letters, digits, or underscores. Reserved words
+cannot be used as identifiers. There is no documented identifier length
+limit.
 
 ### Operators
-*Arithmetic Operators*
-Operator | Category                             | Operands          | Associativity       | Precedence    |
-|----------|--------------------------------------|-------------------|---------------------|---------------|
-| `a + b`    | arithmetic                           | binary            | left                | 4             |
-| `a - b`    | arithmetic                           | binary            | left                | 4             |
-| `a * b`    | arithmetic                           | binary            | left                | 5             |
-| `a / b`    | arithmetic                           | binary            | left                | 5             |
-| `a // b`   | arithmetic                           | binary            | left                | 5             |
-| `a % b`    | arithmetic                           | binary            | left                | 5             |
-| `-a`       | arithmetic                           | unary             | right               | 3             |
 
-*Assignment Operators*
-| Operator  | Category                                             | Operands          | Associativity       | Precedence    |
-|-----------|------------------------------------------------------|-------------------|---------------------|---------------|
-| `a = b`   | assignment                                           | binary            | right               | 7             |
-| `a += b`  | assignment                                           | binary            | none                | 7             |
-| `a -= b`  | assignment                                           | binary            | none                | 7             |
-| `a *= b`  | assignment                                           | binary            | none                | 7             |
-| `a /= b`  | assignment                                           | binary            | none                | 7             |
-| `a //= b` | assignment                                           | binary            | none                | 7             |
-| `a %= b`  | assignment                                           | binary            | none                | 7             |
+The following table distinguishes operators that are parsed and
+evaluated from those that are only recognized lexically.
 
-*Comparison Operators*
-| Operator | Category       | Operands          | Associativity       | Precedence    |
-|----------|----------------|-------------------|---------------------|---------------|
-| `a == b` | comparison     | binary            | left                | 5             |
-| `a != b` | comparison     | binary            | left                | 5             |
-| `a > b`  | comparison     | binary            | left                | 5             |
-| `a >= b` | comparison     | binary            | left                | 5             |
-| `a < b`  | comparison     | binary            | left                | 5             |
-| `a <= b` | comparison     | binary            | left                | 5             |
-| `a %= b` | comparison     | binary            | left                | 5             |
+  -----------------------------------------------------------------------
+  Operator(s)             Meaning                 Status
+  ----------------------- ----------------------- -----------------------
+  `+`, `-`, `*`, `/`      Arithmetic              Parsed and evaluated
 
-*Logical Operators*
+  `//`, `%`               Integer division and    Scanned only
+                          modulo                  
 
-*Other Operators*
+  `==`, `!=`, `<`, `<=`,  Equality and comparison Parsed and evaluated
+  `>`, `>=`                                       
 
+  `!`, `not`              Logical negation        Parsed and evaluated
 
+  `&&`, `and`, `||`, `or` Logical conjunction and Scanned only
+                          disjunction             
+
+  `=`                     Assignment              Parsed and evaluated
+
+  `+=`, `-=`, `*=`, `/=`, Compound assignment     Scanned only
+  `//=`, `%=`                                     
+  -----------------------------------------------------------------------
+
+The implemented parser's precedence and associativity are specified in
+[Grammar and Parse Output](#grammar-and-parse-output). The precedence
+table below describes the broader operator inventory; it should not be
+read as evidence that every listed operator is implemented.
+
+  -----------------------------------------------------------------------
+  Operator family         Operators               Associativity /
+                                                  precedence in the
+                                                  language design
+  ----------------------- ----------------------- -----------------------
+  Assignment              `=`, `+=`, `-=`, `*=`,  Assignment is
+                          `/=`, `//=`, `%=`       right-associative;
+                                                  compound assignment is
+                                                  not implemented
+
+  Equality                `==`, `!=`              Left-associative
+
+  Comparison              `<`, `<=`, `>`, `>=`    Left-associative
+
+  Additive                `+`, `-`                Left-associative
+
+  Multiplicative          `*`, `/`, `//`, `%`     Left-associative
+
+  Unary                   `-`, `!`, `not`         Right-associative
+  -----------------------------------------------------------------------
 
 ### Literals
 
+  -----------------------------------------------------------------------
+  Kind              Syntax            Example           Runtime
+                                                        representation /
+                                                        status
+  ----------------- ----------------- ----------------- -----------------
+  Integer           Digits            `42`              64-bit `long`
 
-| Kind        | Syntax                          | Produces    |
-| :---------: | :-----------------------------: | :---------: |
-| [integer]  | 	42, 0, 7                      | [Integer]   |
-| [string]    | e.g. "hello", escapes supported | [String]    |
-| [boolean]   | yea, nay                        | [Boolean]   |
-| [nil]       | spelling                        | [Nil]       |
-| [float]     | 3.14, 0.5, 2.0                  | [Float]     |
-| [character] | 'a'                             | [Character] |
+  Floating-point    Digits, decimal   `3.14`            `double`
+  number            point, digits                       
 
+  String            Double-quoted     `"hello"`         `string`;
+                    text                                supports `\n`,
+                                                        `\t`, `\r`, `\"`,
+                                                        and `\\`
 
+  Boolean           `Yea`, `Nay`      `Yea`             `bool`
 
-### Identifiers
+  Nil               `Nil`             `Nil`             `null`
 
-- Start characters: Letters (a-z, A-Z) and underscore (_) — not digits
-- Continue characters: Letters, digits (0-9), and underscore
-- Case-sensitive: yes
-- No length limit for identifiers (aka variable names in my personal parlance). Identifiers cannot be a reserved keyword.
+  Pitch             `@` + note        `@C#4`, `@Bb3`    `Pitch`
+                    letter + optional                   
+                    `#`/`b` + octave                    
+
+  Interval          `&` + quality     `&M3`, `&P8`,     `Interval`
+                    (`d`, `m`, `P`,   `&d5`             
+                    `M`, `A`) + size                    
+
+  Duration          Integer + `~` +   `1~4`             `Duration`
+                    denominator                         
+
+  Character         Single-quoted     `'a'`             Scanned only; not
+                    character                           a supported
+                                                        runtime value
+  -----------------------------------------------------------------------
+
+Pitch octaves range from `-1` through `9`, and pitches must fall within
+MIDI range `0–127`. Duration denominators are restricted to `1`, `2`,
+`4`, `8`, `16`, `32`, and `64`. Invalid pitch, interval, or duration
+literals are lexical errors.
 
 ### Comments
 
-- Line comments: `annotate` (everything from `annotate` to end of line is discarded)
-- Block comments: `/* ... */`
-- Nesting: not supported (a `*/` closes the nearest open `/*`, regardless of any `/*` inside it)
-- [Harness note: comment_prefix in tests/lab*/manifest.json is set to the
-  token above.]
+  -----------------------------------------------------------------------
+  Form                                Behavior
+  ----------------------------------- -----------------------------------
+  `# ...`                             Line comment
 
-## Whitespace and termination
+  `annotate ...`                      Line comment; everything after
+                                      `annotate` on the line is discarded
 
-- Whitespace significant: no
-- Statement terminator: semicolon
-- Block delimiters: braces
-- Grouping delimiters: parentheses
+  `// ...`                            Usually a line comment. When code
+                                      precedes it and the remainder of
+                                      the line contains a `;`, it is
+                                      treated as the `//` operator. A
+                                      `//` followed by `expect` is always
+                                      treated as a test-harness comment.
 
-## Token output format
+  `/# ... #/`                         Block comment; nesting is not
+                                      supported
+  -----------------------------------------------------------------------
 
+The implemented block-comment delimiters are `/#` and `#/`. The
+`/* ... */` form is not the implemented syntax.
+
+Whitespace is insignificant. Statements end with semicolons (`;`),
+blocks use braces (`{}`), and grouping uses parentheses (`()`).
+
+### Token Output Format
+
+The `--tokenize` command prints one token per line. For example:
+
+``` text
+line 1 : Found VAR [lexeme: var, literal: n/a]
+line 1 : Found TRUE [lexeme: Yea, literal: n/a]
 ```
-[one line of real --tokenize output]
+
+The format is:
+
+``` text
+line <n> : Found <TYPE> [lexeme: <text>, literal: <value or n/a>]
 ```
 
-[What each field means. Frozen as of Lab 1; changes are recorded in the
-changelog.]
+A final `EOF` token is always printed. The scanner stops at the first
+lexical error, so a file reports at most one lexical error.
 
-## Grammar
+------------------------------------------------------------------------
 
+## Grammar and Parse Output
+
+The parser is a hand-written **recursive descent parser**, with one
+method per grammar rule. Precedence is encoded by stratifying the rules,
+and left-associativity is implemented using repetition.
+
+The following is the grammar currently implemented:
+
+``` ebnf
+program     → declaration* EOF ;
+
+declaration → varDecl | statement ;
+varDecl     → "var" IDENTIFIER ( "=" expression )? ";" ;
+
+statement   → sayStmt | block | exprStmt ;
+sayStmt     → "say" expression ";" ;
+block       → "{" declaration* "}" ;
+exprStmt    → expression ";" ;
+
+expression  → assignment ;
+assignment  → IDENTIFIER "=" assignment | equality ;
+equality    → comparison ( ( "!=" | "==" ) comparison )* ;
+comparison  → term ( ( ">" | ">=" | "<" | "<=" ) term )* ;
+term        → factor ( ( "-" | "+" ) factor )* ;
+factor      → unary ( ( "/" | "*" ) unary )* ;
+unary       → ( "!" | "not" | "-" ) unary | primary ;
+primary     → INTEGER | DOUBLE | STRING | PITCH | INTERVAL | DURATION
+            | "Yea" | "Nay" | "Nil" | IDENTIFIER | "(" expression ")" ;
 ```
-[Your complete context-free grammar, current as of the latest activity.
-Unambiguous, with precedence and associativity encoded in rule structure.]
-```
 
-## Parse output format
+Precedence, from lowest to highest:
 
-```
-[one line of real --parse output, e.g. (+ 1.0 (* 2.0 3.0))]
-```
+1.  Assignment (right-associative)
+2.  Equality
+3.  Comparison
+4.  Addition and subtraction
+5.  Multiplication and division
+6.  Unary operators (right-associative)
+7.  Primary expressions
 
-- Groupings print as: [form]
-- Numbers print as: [form]
+For example, `1 - 2 - 3` groups as `(1 - 2) - 3`, while `2 + 3 * 4`
+groups as `2 + (3 * 4)`.
+
+### Abstract Syntax Tree
+
+The AST uses the visitor pattern. `Expr` and `Stmt` are generated by
+`tool/GenerateAst.cs`. Operators are retained as full tokens so runtime
+diagnostics can include source line information.
+
+  Node                Fields
+  ------------------- ----------------------------------
+  `Expr.Literal`      `Value`
+  `Expr.Unary`        `Operator`, `Right`
+  `Expr.Binary`       `Left`, `Operator`, `Right`
+  `Expr.Grouping`     `Expression`
+  `Expr.Variable`     `Name`
+  `Expr.Assign`       `Name`, `Value`
+  `Stmt.Expression`   `Expr`
+  `Stmt.Print`        `Expression` (`say` statement)
+  `Stmt.Var`          `Name`, `Initializer` (nullable)
+  `Stmt.Block`        `Statements`
+
+### Parse Output Format
+
+The `--parse` command prints a prefix, parenthesized representation,
+with one line per top-level statement.
+
+  Source                    Parse output
+  ------------------------- -----------------------------
+  `2 + 3 * 4;`              `(+ 2 (* 3 4))`
+  `(2 + 3) * 4;`            `(* (group (+ 2 3)) 4)`
+  `!!Nay;`                  `(! (! false))`
+  `@C4 + &M3 == @E4;`       `(== (+ @C4 &M3) @E4)`
+  `say 5;`                  `(say 5)`
+  `var a;` / `var a = 1;`   `(var a)` / `(var a 1)`
+  `a = 2;`                  `(= a 2)`
+  `{ var a = 1; say a; }`   `(block (var a 1) (say a))`
+
+Literal formatting in parse output is fixed by the parser tests:
+
+-   Groupings print as `(group <expr>)`.
+-   Integers print plainly (`42`); doubles always include a decimal
+    point (`2.0`, `2.5`).
+-   Strings are quoted (`"hi"`); booleans print as `true` or `false`;
+    `Nil` prints as `nil`.
+-   Pitches, intervals, and durations retain their source spelling
+    (`@C4`, `&M3`, `1~4`).
+-   Operators print using their source lexeme.
+
+### Syntax Errors and Recovery
+
+When a syntax error occurs, the parser reports it and synchronizes
+before continuing. Synchronization consumes at least one token, then
+discards tokens until just after a semicolon or until it reaches one of
+these declaration/statement-starting keywords:
+
+`var`, `const`, `func`, `for`, `provided`, `whilst`, `say`, `requite`.
+
+This allows a single file to report multiple syntax errors. If any
+syntax error occurs, the program does not execute and exits with code
+`65`.
+
+Assignment targets are validated after parsing the left-hand side, so an
+expression such as `1 = 2;` is rejected.
+
+------------------------------------------------------------------------
 
 ## Semantics
 
-### Values and types
+### Values and Types
 
-[What runtime values exist, and how they are represented in the host
-language.]
+Runtime values are stored as C# `object?` values and distinguished using
+pattern matching.
 
-### Value printing
+  -----------------------------------------------------------------------
+  Ileto value                         C# representation
+  ----------------------------------- -----------------------------------
+  Integer                             `long`
 
-- Numbers: [e.g. 5 rather than 5.0]
-- Nil: [spelling]
-- Strings: [with or without quotes]
+  Floating-point number               `double`
+
+  String                              `string` (scanner construction uses
+                                      `StringBuilder`, converted on use)
+
+  Boolean                             `bool`
+
+  `Nil`                               `null`
+
+  Pitch                               `Pitch`
+
+  Interval                            `Interval`
+
+  Duration                            `Duration`
+  -----------------------------------------------------------------------
+
+Musical values are represented by validated value objects.
+
+### Value Printing
+
+The evaluator uses the following output conventions for `say`, `--eval`,
+and the REPL:
+
+  -----------------------------------------------------------------------
+  Value                               Printed form
+  ----------------------------------- -----------------------------------
+  Integer                             Bare number, e.g. `5`
+
+  Double                              Shortest round-trip representation,
+                                      retaining `.0` for whole values
+                                      (`2.0`, `2.5`)
+
+  String                              Text without quotation marks
+
+  Boolean                             `true` / `false`
+
+  `Nil`                               `nil`
+
+  Pitch, interval, duration           Source spelling, e.g. `@E4`, `&M3`,
+                                      `1~4`
+  -----------------------------------------------------------------------
+
+Note that `--parse` prints strings with quotes, while evaluation prints
+them without quotes.
 
 ### Truthiness
 
-[The complete rule. Which values are false in a condition; everything else is
-true.]
+Only **`Nay` and `Nil` are falsey**. Every other value is truthy,
+including `0`, `0.0`, and the empty string (`""`). This rule is
+implemented centrally in `IsTruthy`.
 
-### Operator semantics
+### Operator Semantics
 
-- Arithmetic: [accepted operand types]
-- `+` on strings: [concatenation, error, or coercion]
-- Mixed types: [what happens]
-- Comparison: [accepted operand types]
-- Equality across types: [false, or an error]
-- Division by zero: [value produced, or runtime error]
+  -----------------------------------------------------------------------
+  Operator                Accepted operands       Result
+  ----------------------- ----------------------- -----------------------
+  Unary `-`               Number                  Negated number
 
-### Scope and bindings
+  `!` / `not`             Any value               Boolean, using
+                                                  truthiness
 
-- Redeclaration in the same scope: [allowed or an error]
-- Uninitialized variable holds: [value]
-- Shadowing: [behavior]
-- Undefined name: [static error with exit 65, or runtime error with exit 70]
+  `+`                     Integer + integer;      Numeric sum or string
+                          numeric mixed/double    concatenation
+                          operands; string +      
+                          string                  
 
-### Control flow and functions
+  `+`                     Pitch + interval;       Pitch, interval, or
+                          interval + pitch;       duration
+                          interval + interval;    
+                          duration + duration     
 
-- Logical operators return: [booleans, or the operand]
-- Dangling else binds to: [which if]
-- Closure capture of a loop variable: [per iteration, or shared]
-- Function with no return statement produces: [value]
-- Arity mismatch: [message and exit code]
+  `-`                     Numbers; pitch −        Number, pitch, or
+                          interval; interval −    interval
+                          interval                
 
-## Native functions
+  `*`, `/`                Numbers only            Number
 
+  `<`, `<=`, `>`, `>=`    Numbers only            Boolean
 
-| Name | Arguments | Returns | Notes |
-|---|---|---|---|
-| [name] | [count and types] | [type] | [caveats] |
+  `==`, `!=`              Any pair of values      Boolean
+  -----------------------------------------------------------------------
 
+Additional rules:
 
-## Errors and diagnostics
+-   **Integer and double arithmetic:** operations on two integers remain
+    integer operations. Thus, `7 / 2` evaluates to `3`, truncating
+    toward zero. If either operand is a double, the result is promoted
+    to `double`.
+-   **String addition:** `+` concatenates only two strings. An
+    expression such as `"a" + 1` produces a runtime error; there is no
+    implicit string coercion.
+-   **Equality:** values of different types compare as unequal rather
+    than producing a type error. For example, `1 == "1"` is `false`.
+    String equality compares string values.
+-   **Nil arithmetic:** using `Nil` in arithmetic is a runtime error
+    (for example, `Attempt to perform addition on null`).
+-   **Division by zero:** integer division by zero is a runtime error
+    (`Cannot divide by zero.`). Infinite or NaN double results are
+    rejected with `Double result out of range.`.
+-   **Overflow:** integer overflow is a runtime error
+    (`Integer overflow.`).
+-   **Evaluation order:** the left operand is evaluated before the right
+    operand.
 
-Message format:
+### Scope and Bindings
 
+Ileto currently supports mutable variables and nested lexical scopes.
+
+  -----------------------------------------------------------------------
+  Property                            Behavior
+  ----------------------------------- -----------------------------------
+  Declaration                         `var x;` or `var x = expression;`
+
+  Mutability                          Variables are mutable.
+
+  Assignment                          `x = value` is an expression that
+                                      returns the assigned value; chained
+                                      assignment is supported
+                                      (`a = b = 1`).
+
+  Uninitialized variable              Holds `Nil`.
+
+  Redeclaration in the same scope     Allowed; replaces the existing
+                                      binding.
+
+  Assignment to undeclared name       Runtime error; assignment does not
+                                      create a binding.
+
+  Undefined name                      Runtime error, exit code `70`:
+                                      `Undefined variable 'x'.`
+
+  Scope rule                          Static (lexical); each `{}` block
+                                      creates a nested scope.
+
+  Shadowing                           The innermost binding takes
+                                      precedence. The outer binding
+                                      becomes visible again after the
+                                      block ends.
+
+  Initializer scope                   An initializer such as `var x = x;`
+                                      is evaluated before the new binding
+                                      is defined, so it can refer to an
+                                      outer `x`.
+  -----------------------------------------------------------------------
+
+The `Environment` stores a dictionary and a link to its enclosing
+environment:
+
+-   `Define` writes to the current scope only; it does not search
+    enclosing scopes.
+-   `Get` and `Assign` search outward through the enclosing environments
+    and report `Undefined variable` if no matching name exists.
+
+Example:
+
+``` ileto
+var a = 1;
+{
+    var b = 2;
+    {
+        a = a + b;    annotate Assignment reaches two scopes outward
+        say a;        # 3
+    }
+    say b;            # 2
+}
+say a;                # 3
 ```
-[one real static error]
-[one real runtime error]
+
+`ExecuteBlock` switches the evaluator to the block's environment and
+restores the previous environment in a `finally` block. Consequently, a
+runtime error inside a block does not leave the REPL stranded in the
+wrong scope.
+
+A variable becomes visible when its declaration executes and remains
+visible until the end of its block. Its type is determined at runtime
+and can change when its value changes. Global bindings persist for the
+duration of a file run or REPL session; block-local bindings belong to
+that block's activation. Since functions and closures are not
+implemented, no function can capture a local binding.
+
+### File Mode, REPL, and `--eval`
+
+  -----------------------------------------------------------------------------
+  Behavior          `./run <file>`    `./run --eval <file>`   REPL
+  ----------------- ----------------- ----------------------- -----------------
+  Bare expression   Evaluated; value  Evaluated; value        Evaluated; value
+  statement         discarded         printed                 printed
+
+  `say` statement   Prints value      Prints value            Prints value
+
+  Runtime error     Diagnostic to     Diagnostic to `stderr`; Diagnostic
+                    `stderr`; exit    exit `70`               printed; prompt
+                    `70`                                      returns
+  -----------------------------------------------------------------------------
+
+All three modes use the same `Evaluator`.
+
+------------------------------------------------------------------------
+
+## Control Flow, Functions, and Events: Implementation Status
+
+The language design includes conditionals, loops, functions, and
+event-related constructs. These are part of the broader Ileto
+vocabulary, but **they are not implemented in the current interpreter**.
+
+  -----------------------------------------------------------------------
+  Feature                 Syntax / keywords       Current status
+  ----------------------- ----------------------- -----------------------
+  Conditional statements  `provided`,             Keywords scanned; no
+                          `yet provided`,         parser or evaluator
+                          `otherwise`             support
+
+  `while` loops           `whilst`                Keyword scanned only
+
+  `for` loops             `for`                   Keyword scanned only
+
+  Foreach loops           `amongst`               Keyword scanned only
+
+  Loop control            `desist`, `proceed`     Keywords scanned only
+
+  Logical conjunction /   `and`, `or`, `&&`, `||` Tokens scanned only;
+  disjunction                                     not in the implemented
+                                                  grammar
+
+  Functions and calls     `func`, `requite`       Not implemented
+
+  Closures                ---                     Not implemented
+
+  Events                  `proclamation`,         Keywords scanned only;
+                          `proclaim`, `upon`,     no event runtime
+                          `observe`               
+
+  Native functions        ---                     None implemented
+  -----------------------------------------------------------------------
+
+Because function calls and closures do not exist in the current
+implementation, lexical versus dynamic scope can only be discussed or
+demonstrated through nested blocks. The implemented block-scope behavior
+is lexical.
+
+------------------------------------------------------------------------
+
+## Native Functions
+
+There are currently no native functions. The only built-in output
+mechanism is the `say` statement.
+
+------------------------------------------------------------------------
+
+## Errors and Diagnostics
+
+### Error Categories
+
+  -----------------------------------------------------------------------------
+  Failure                    Phase                                    Exit code
+  -------------------------- --------------------- ----------------------------
+  Unexpected character,      Lexical                                       `65`
+  invalid escape,                                  
+  unterminated string or                           
+  comment, invalid                                 
+  pitch/interval/duration,                         
+  integer literal out of                           
+  range                                            
+
+  Missing `;`, `)`, or `}`,  Syntax                                        `65`
+  missing variable name,                           
+  invalid assignment target,                       
+  expression expected                              
+
+  Type error, `Nil`          Runtime                                       `70`
+  arithmetic, division by                          
+  zero, overflow, undefined                        
+  variable                                         
+
+  Invalid command-line       Command line                                  `64`
+  arguments                                        
+  -----------------------------------------------------------------------------
+
+### Message Examples
+
+Diagnostics are written to `stderr`. Representative formats include:
+
+``` text
+[line 3] Error at ';': Expected an expression.
+[line 1] Error: Unexpected character.
+Undefined variable 'y'.
+[line 1]
 ```
 
+The first two examples illustrate syntax and lexical diagnostics; the
+latter two illustrate the runtime message and its associated line
+information.
 
-| Failure | Exit code |
-|---|---|
-| [lexical error] | 65 |
-| [syntax error] | 65 |
-| [runtime error] | 70 |
+Host-language exceptions are not intended to escape to the top level.
+Runtime failures are represented by `RuntimeError` exceptions and caught
+centrally by `Evaluator.Interpret`.
 
+------------------------------------------------------------------------
 
-## Testing conventions
+## Testing Conventions
 
+Tests use the course harness (`run_tests.py`, version `1.1`). Each test
+file has a 15-second timeout.
 
-| Folder | Activity | Mode | Flag |
-|---|---|---|---|
-| tests/lab1 | Scanner | sidecar | `--tokenize` |
-| tests/lab2 | Parser | sidecar | `--parse` |
-| tests/lab3 | Evaluator | inline | `--eval` |
-| tests/lab4 | Context | inline | none |
-| tests/lab5 | Functions | inline | none |
+Download the harness and build the project:
 
-
-```
-[specific tests]...
-```
-
-Run locally with:
-
-```bash
+``` bash
 curl -sSL https://raw.githubusercontent.com/WhiteLicorice/cmsc-124-harness/v1.1/run_tests.py -o run_tests.py
 ./build.sh
+```
+
+Run an individual lab's tests:
+
+``` bash
 python3 run_tests.py tests/lab1
 ```
 
-## Sample code
+Repeat for the available test folders, `tests/lab0` through
+`tests/lab4`.
 
-```
-[a short program]
+### Test Coverage
+
+  -----------------------------------------------------------------------
+  Folder            Flag              Mode              Coverage
+  ----------------- ----------------- ----------------- -----------------
+  `tests/lab0`      `--tokenize`      Sidecar           Onboarding test
+
+  `tests/lab1`      `--tokenize`      Sidecar           Keywords,
+                                                        literals
+                                                        (including
+                                                        musical
+                                                        literals),
+                                                        strings,
+                                                        comments, line
+                                                        numbers, lexical
+                                                        errors
+
+  `tests/lab2`      `--parse`         Sidecar           Expressions,
+                                                        precedence,
+                                                        associativity,
+                                                        grouping, unary
+                                                        expressions,
+                                                        musical literals,
+                                                        statements,
+                                                        syntax errors
+
+  `tests/lab3`      `--eval`          Inline            Numeric
+                                                        operations,
+                                                        strings, logic,
+                                                        truthiness,
+                                                        equality, values,
+                                                        music, expression
+                                                        echo, runtime
+                                                        errors
+
+  `tests/lab4`      None              Inline            Bindings,
+                                                        assignment,
+                                                        scopes, output,
+                                                        music, runtime
+                                                        errors
+  -----------------------------------------------------------------------
+
+Inline tests use these annotations:
+
+-   `// expect:`
+-   `// expect runtime error:`
+-   `// expect error:`
+-   `// expect nothing`
+
+Error annotations contain the message text only, without the `[line N]`
+prefix. There is one error expectation per file.
+
+The GitHub Actions workflow at `.github/workflows/test.yml` builds the
+project and runs all five test folders on every push.
+
+------------------------------------------------------------------------
+
+## Sample Code
+
+The following example uses features supported by the current
+interpreter:
+
+``` ileto
+annotate A small example of variables, blocks, and musical values
+var tonic = @C4;
+var third = &M3;
+
+say tonic + third;
+
+{
+    var tonic = @D4;
+    say tonic + &P5;
+}
+
+say tonic;
 ```
 
 Output:
 
+``` text
+@E4
+@A4
+@C4
 ```
-[its output]
+
+------------------------------------------------------------------------
+
+## Project Structure
+
+``` text
+CMSC-124/
+├── Program.cs              # CLI entry point, REPL, error reporting, exit codes
+├── Interpreter.csproj      # .NET 10 project
+├── build.sh                # Build script
+├── run                     # Application launcher
+├── src/
+│   ├── Scanner/            # Scanner.cs, Token.cs, TokenType.cs
+│   ├── Parser/             # Parser.cs, Expr.cs, Stmt.cs
+│   ├── Evaluator/          # Evaluator.cs, Environment.cs,
+│   │                       # arithmetic operation implementations
+│   ├── Types/              # Pitch.cs, Interval.cs, Duration.cs
+│   ├── Utilities/          # AstPrinter.cs, TokenPrinter.cs
+│   └── RuntimeError.cs
+├── tool/
+│   └── GenerateAst.cs      # Generates Expr and Stmt
+├── tests/
+│   ├── lab0/
+│   ├── lab1/
+│   ├── lab2/
+│   ├── lab3/
+│   └── lab4/
+└── .github/
+    └── workflows/
+        └── test.yml
 ```
 
-## Design rationale
+------------------------------------------------------------------------
 
-[Why the language is the way it is. Cover the choices that surprised you, the
-features you cut, and the decisions you reversed. Specific reasons, not
-approval of your own work.]
+## Known Limitations
 
-## Known limitations
+-   **Lab 5 is not implemented.** Conditional statements, loops,
+    functions, function calls, and return behavior are not available.
+-   **Event handling is not implemented.** Event-related keywords are
+    recognized by the scanner but have no parser or runtime behavior.
+-   **Some operators are scanned but not parsed:** `//`, `%`, compound
+    assignment operators, `and`, `or`, `&&`, and `||`.
+-   `const`, `in`, `is`, character literals, brackets (`[]`), and event
+    keywords are recognized lexically but are not implemented as
+    language features.
+-   Arrays and modules are not implemented.
+-   Multi-line comments use `/# ... #/`; nested block comments are not
+    supported.
+-   Undefined variables are detected at runtime rather than statically.
+-   The scanner stops at the first lexical error, so only one lexical
+    error is reported per file.
+-   Interval and duration arithmetic is limited to the operand
+    combinations listed under [Operator Semantics](#operator-semantics);
+    unsupported combinations produce runtime errors.
 
-- Array syntax remains unimplemented.
-- Multi-line comments remains unimplemented.
-
+------------------------------------------------------------------------
 
 ## Changelog
 
+This changelog records the progression of the implementation. It
+describes completed work, not a claim that every part of the broader
+language design is available.
 
-| Activity | What changed in the language |
-|---|---|
-| Lab 1 | [entry] |
+  -----------------------------------------------------------------------
+  Activity                            Changes
+  ----------------------------------- -----------------------------------
+  Lab 0                               Initial project setup and
+                                      onboarding test.
+
+  Lab 1                               Implemented scanning, token
+                                      definitions and output, keywords,
+                                      identifiers, literals, musical
+                                      literal validation, comments, and
+                                      lexical diagnostics.
+
+  Lab 2                               Implemented the recursive descent
+                                      parser, expression and statement
+                                      AST nodes, precedence and
+                                      associativity, parse-tree output,
+                                      and syntax-error recovery.
+
+  Lab 3                               Implemented evaluation of
+                                      expressions, runtime values,
+                                      arithmetic and comparison behavior,
+                                      truthiness, equality, musical-value
+                                      operations, and `--eval` expression
+                                      echo.
+
+  Lab 4                               Implemented variable declarations,
+                                      assignment, environments, nested
+                                      lexical scopes, shadowing, block
+                                      execution, file execution, and the
+                                      persistent REPL evaluator.
+
+  Lab 5                               Control flow and functions remain
+                                      unimplemented in the current
+                                      version. The corresponding keywords
+                                      are recognized where specified, but
+                                      no parser or evaluator support is
+                                      provided.
+  -----------------------------------------------------------------------
