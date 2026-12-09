@@ -1,2 +1,2 @@
 // 128 semitones (&P75, &m76) is the maximum possible interval value
-&P74 + &M3; // expect: Interval result out of range.
+&P74 + &M3; // expect runtime error: Result out of range.
