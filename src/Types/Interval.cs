@@ -117,8 +117,14 @@ internal sealed record Interval
 	- Perfectable -> majorable: dim maps to minor, perfect to major, aug to aug
 	- Majorable -> perfectable: dim maps to dim, min/maj to perfect, aug to aug
 	*/
-	public Interval Widen(int amount)
+	public Interval Widen(long n)
 	{
+		// handle ultra-big widenings on the positive and negative direction
+		if (n > (77 * 2)) throw new ArgumentOutOfRangeException();
+		else if (n < -(77 * 2)) throw new ArgumentOutOfRangeException();
+		
+		var amount = (int)n;
+
 		var newOctaves = Octaves + (amount / 7);
 		var newSize = Size + (amount % 7);
 

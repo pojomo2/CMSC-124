@@ -47,30 +47,30 @@ internal static class Addition
 		var sum = a + b;
 		
 		if (double.IsFinite(sum)) return sum;
-		else throw new RuntimeError(op, "Double result out of range.");
+		else throw new RuntimeError(op, "Result out of range.");
 	}
 
 	private static Pitch PitchInterval(Token op, Pitch p, Interval i)
 	{
 		try	{ return p.Shift(i.LetterSteps, i.TotalSemitones); }
-		catch { throw new RuntimeError(op, "Pitch result out of range."); }
+		catch { throw new RuntimeError(op, "Result out of range."); }
 	}
 
 	private static Interval IntervalInterval(Token op, Interval a, Interval b)
 	{
 		try	{ return a.Add(b); }
-		catch { throw new RuntimeError(op, "Interval result out of range."); }
+		catch { throw new RuntimeError(op, "Result out of range."); }
 	}
 
 	private static Interval IntervalInt(Token op, Interval a, long b)
 	{
 		try	{ return a.Widen((int)b); }
-		catch { throw new RuntimeError(op, "Interval result out of range."); }
+		catch { throw new RuntimeError(op, "Result out of range."); }
 	}
 
 	private static Duration DurationDuration(Token op, Duration a, Duration b)
 	{
 		try { return a.Add(b); }
-		catch { throw new RuntimeError(op, "Duration result out of range."); }
+		catch { throw new RuntimeError(op, "Result out of range."); }
 	}
 }
