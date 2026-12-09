@@ -1,0 +1,15 @@
+// ====>>> INPUT HERE <<<==== //
+var source = @C3;
+var addend1 = &m3;
+var addend2 = &M3;
+var addend3 = &m3;
+// ========================== //
+
+source = addend1 + source;
+say (source);
+
+source = addend2 + source;
+say (source);
+
+source = addend3 + source;
+say (source);
