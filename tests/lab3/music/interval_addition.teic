@@ -2,3 +2,22 @@
 &M3 + &m3; // expect: &P5
 &M2 + &M2; // expect: &M3
 &P4 + &M2; // expect: &P5
+
+// enharmonic spellings and quality combinations
+&A4 + &d5; // expect: &P8
+&d4 + &A4; // expect: &m7
+
+// compound sums and octave carry
+&P5 + &P5; // expect: &M9
+&P8 + &P8; // expect: &P15
+&P1 + &P1; // expect: &P1
+
+// signed sums, cancellation, and result direction
+&M3 - &M3; // expect: &P1
+&P5 - &P4; // expect: &M2
+&P4 - &P5; // expect: &-M2
+&P1 - &P5 - &M3; // expect: &-M7
+&P8 - &P8; // expect: &P1
+
+// chained arithmetic mixing widening and interval addition
+&P4 + 1 + &m3; // expect: &m7
