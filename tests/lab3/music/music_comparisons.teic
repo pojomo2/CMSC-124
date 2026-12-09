@@ -1,0 +1,47 @@
+// duration ordering
+3~4 > 1~2; // expect: true
+3~4 < 1~2; // expect: false
+3~4 >= 1~2; // expect: true
+3~4 <= 1~2; // expect: false
+3~4 == 1~2; // expect: false
+3~4 != 1~2; // expect: true
+
+// durations with equal values but different representations
+5~8 > 10~16; // expect: false
+5~8 < 10~16; // expect: false
+5~8 >= 10~16; // expect: true
+5~8 <= 10~16; // expect: true
+5~8 == 10~16; // expect: true
+5~8 != 10~16; // expect: false
+
+// interval ordering
+&P5 > &M3; // expect: true
+&P5 < &M3; // expect: false
+&P5 >= &M3; // expect: true
+&P5 <= &M3; // expect: false
+&P5 == &M3; // expect: false
+&P5 != &M3; // expect: true
+
+// enharmonic intervals compare as equal
+&A4 > &d5; // expect: false
+&A4 < &d5; // expect: false
+&A4 >= &d5; // expect: true
+&A4 <= &d5; // expect: true
+&A4 == &d5; // expect: true
+&A4 != &d5; // expect: false
+
+// pitch ordering
+@G4 > @E4; // expect: true
+@G4 < @E4; // expect: false
+@G4 >= @E4; // expect: true
+@G4 <= @E4; // expect: false
+@G4 == @E4; // expect: false
+@G4 != @E4; // expect: true
+
+// enharmonic pitches compare as equal
+@C#4 > @Db4; // expect: false
+@C#4 < @Db4; // expect: false
+@C#4 >= @Db4; // expect: true
+@C#4 <= @Db4; // expect: true
+@C#4 == @Db4; // expect: true
+@C#4 != @Db4; // expect: false

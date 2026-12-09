@@ -1,0 +1,4 @@
+// interval negation reverses the direction without changing its size
+-&M3; // expect: &-M3
+-(-&M3); // expect: &M3
+-(&P1 - &P5); // expect: &P5

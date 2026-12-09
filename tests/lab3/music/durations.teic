@@ -1,0 +1,25 @@
+// duration supports addition and subtraction
+3~64 + 4~64; // expect: 7~64
+10~16 + 1~16; // expect: 11~16
+
+// no automatic simplification of ratios
+6~16 + 2~16; // expect: 8~16
+1~64 + 1~64; // expect: 2~64
+
+// LCD-based similarization for unequal denominators
+3~32 + 3~64; // expect: 9~64
+10~16 + 6~32; // expect: 26~32
+
+// subtraction, similar and dissimilar ratios
+10~8 - 4~8; // expect: 6~8
+11~16 - 3~8; // expect: 5~16
+
+// equality
+5~8 == 5~8; // expect: true
+5~8 == 10~16; // expect: true
+5~8 == 3~8; // expect: false
+5~8 != 5~8; // expect: false
+5~8 != 10~16; // expect: false
+5~8 != 3~8; // expect: true
+
+// comparisons

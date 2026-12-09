@@ -1,0 +1,2 @@
+// durations cannot be negative
+1~64 - 2~64; // expect runtime error: First duration must be greater than the second.
