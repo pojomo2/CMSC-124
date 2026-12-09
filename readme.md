@@ -2,17 +2,10 @@
 
 > **CMSC 124 -- Concepts of Programming Languages** · University of the
 > Philippines Visayas\
-<<<<<<< HEAD
 > A high-level, readability-first scripting language designed around an
 > event-centric approach to programming. This repository contains a C#
 > tree-walking interpreter for the implemented portion of Ileto,
 > including its distinctive built-in musical literals.
-=======
-> A high-level, readability-first scripting language made for MIDI-oriented
-> music programming and event-centric programming. This repository contains
-> a C# tree-walking interpreter for the implemented portion of Ileto,
-> including its built-in musical literals.
->>>>>>> c72c6a8 (Doc: edited the readme)
 
 ------------------------------------------------------------------------
 
@@ -31,18 +24,10 @@
 
   **Source extension**                `.teic`
 
-<<<<<<< HEAD
   **Design direction**                High-level, readability-first,
                                       event-centric; explores an
                                       alternative to conventional
                                       event-handling boilerplate
-=======
-  **Design direction**                
-                                    Ileto is a high-level, **readability-first scripting language made for MIDI-oriented
-                                    music programming**. Its event-centric design makes musical pitches, intervals,
-                                    durations, and reactions easier to express without conventional event-handling
-                                    boilerplate.
->>>>>>> c72c6a8 (Doc: edited the readme)
 
   **Implemented scope**               Labs 0--4: scanning, parsing,
                                       evaluation, values, statements,
